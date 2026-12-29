@@ -38,8 +38,8 @@ const today = () => iso(new Date());
 /* ---------- État ---------- */
 const LS = 'mescourses.data', LT = 'mescourses.session', LU = 'mescourses.uid';
 const SET0 = { u: 0, pers: 1, midi: [0, 0, 0, 0, 0, 0, 0], soir: [1, 1, 1, 1, 1, 1, 1], dbl: 1, fruits: 1, vite: 30, ex: '', non: '', ray: Object.keys(RAY), ok: 0 };
-const vide = () => ({ plan: { u: 0, id: '', start: '', sl: [] }, set: { ...SET0 }, hist: { u: 0, ids: [] }, chk: {}, man: {}, hab: {}, rec: {}, fav: {} });
-const SOLO = ['plan', 'set', 'hist'], MAPS = ['chk', 'man', 'hab', 'rec', 'fav'];
+const vide = () => ({ plan: { u: 0, id: '', start: '', sl: [] }, set: { ...SET0 }, hist: { u: 0, ids: [] }, chk: {}, man: {}, hab: {}, rec: {}, fav: {}, fri: {} });
+const SOLO = ['plan', 'set', 'hist'], MAPS = ['chk', 'man', 'hab', 'rec', 'fav', 'fri'];
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } };
 const lire = k => { try { return JSON.parse(get(k)); } catch { return null; } };
@@ -50,7 +50,7 @@ function merge(a, b) {
   o.set = { ...SET0, ...o.set };
   for (const k of MAPS) { const x = a?.[k] || {}, y = b?.[k] || {}; for (const i of new Set([...Object.keys(x), ...Object.keys(y)])) o[k][i] = !y[i] || (x[i] && x[i].u >= y[i].u) ? x[i] : y[i]; }
   const old = now() - 90 * 864e5;
-  for (const k of ['chk', 'man', 'rec']) for (const i in o[k]) if (o[k][i].u < old && (k === 'chk' ? !i.startsWith(o.plan.id + '/') : o[k][i].del)) delete o[k][i];
+  for (const k of ['chk', 'man', 'rec', 'fri']) for (const i in o[k]) if (o[k][i].u < old && (k === 'chk' ? !i.startsWith(o.plan.id + '/') : o[k][i].del)) delete o[k][i];
   return o;
 }
 let S = merge(lire(LS) || vide(), vide()), sess = lire(LT), tab = 'menu', filt = '', T0;
@@ -141,6 +141,91 @@ const origine = r => {
 const duree = t => t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + String(t % 60).padStart(2, '0') : '');
 const frais = r => ({ po: r.ing.some(i => ingOf(i).r === 'po'), bo: r.ing.some(i => ingOf(i).r === 'bo') });
 
+/* ---------- Frigo ---------- */
+/* Un article : n nom, k code, un unité, q quantité (null = il y en a, sans précision), r rayon, d ajouté le, x date limite, z congelé */
+const EQ = { epinards: 'epinard', haricotvs: 'haricotv' }, ck = k => EQ[k] || k;
+const ALIAS = {};
+for (const l of `champi:champignon,champignon de paris|poulet:poulet,blanc de poulet,filet de poulet,escalope de poulet,haut de cuisse|dinde:dinde,escalope,filet de dinde|colin:colin,lieu,lieu noir,filet de lieu,filet de colin,merlu|cabillaud:cabillaud,filet de cabillaud|saumon:saumon,filet de saumon|boeufhache:boeuf hache,steak hache,viande hachee|jambon:jambon|crevette:crevette|herbes:persil,coriandre,ciboulette|mache:mache,roquette,salade|epinard:epinard,epinard frai|tomateb:tomate concassee,conserve de tomate,tomate en boite,tomate pelee|sardine:sardine|thon:thon|creme:creme,creme fraiche,creme liquide|riz:riz|pates:pate,spaghetti,tagliatelle,penne,coquillette|paincomplet:pain|butternut:butternut,courge,potiron,potimarron|patate:patate,pomme de terre|boulgour:boulgour|petitspois:petit poi|yaourt:yaourt|nouille:nouille|lentillev:lentille|poivron:poivron rouge,poivron vert,poivron jaune|endive:endive|noix:noix,cajou|choublanc:chou|haricotb:haricot blanc|haricotr:haricot rouge|comte:comte,gruyere,emmental,fromage rape|feta:feta|citron:citron|oignon:oignon jaune|semoule:semoule,couscou|passata:puree de tomate,coulis de tomate|celeri:celeri|laitcoco:lait de coco|olivev:olive|choucroute:choucroute`.split('|')) { const [k, v] = l.split(':'); for (const x of v.split(',')) ALIAS[norm(x)] = k; }
+const connu = n => CATN[norm(n)] || CAT[ALIAS[norm(n)]];
+const LENT = new Set(['patate', 'patatedouce', 'oignon', 'oignonr', 'echalote', 'butternut', 'carotte', 'citron', 'choublanc', 'chourouge', 'pomme', 'betterave', 'fruits']);
+const COURT = new Set(['champi', 'mache', 'epinard', 'herbes', 'brocoli', 'avocat']);
+const DUREE = { po: 2, bo: 3, fl: 7, fr: 10, pa: 4 };
+const jours = (x, y) => Math.round((day(y) - day(x)) / 864e5);
+const frigo = () => Object.entries(S.fri).filter(([, x]) => !x.del).map(([id, x]) => ({ id, ...x, left: x.x ? jours(today(), x.x) : x.z || !DUREE[x.r] ? 99 : (LENT.has(x.k) ? 21 : COURT.has(x.k) ? 4 : DUREE[x.r]) - jours(x.d, today()) }));
+const perime = o => !!o.x && o.left < 0 && !o.z, vite = o => !o.z && o.left <= 2;
+const delai = o => o.z ? 'au congélateur' : o.x ? o.left < 0 ? 'date dépassée' : o.left === 0 ? "à manger aujourd'hui" : o.left === 1 ? 'à manger demain au plus tard' : `avant le ${day(o.x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : vite(o) ? (o.r === 'po' || o.r === 'bo' ? 'vérifie la date limite' : 'à utiliser bientôt') : '';
+function stock() {
+  const m = {};
+  for (const o of frigo()) { if (perime(o)) continue; const s = m[ck(o.k)] ||= { q: {}, flou: false, vite: false }; if (o.q == null) s.flou = true; else s.q[o.un] = (s.q[o.un] || 0) + o.q; if (vite(o)) s.vite = true; }
+  return m;
+}
+/* Pour un ingrédient : 0 absent, 1 présent en quantité suffisante, 2 présent sans quantité comparable */
+const couvre = (st, i, n) => { const s = st[ck(i.k)]; if (!s) return 0; if (s.q[i.u] != null) return s.q[i.u] >= i.q * n * .6 ? 1 : s.flou ? 2 : 0; return 2; };
+function dispo(rec, st = stock(), n = S.set.pers) {
+  let a = 0, t = 0, soon = 0; const manque = [], ai = [];
+  for (const x of rec.ing) {
+    const i = ingOf(x); if (i.f.includes('P')) continue;
+    const w = i.r === 'bo' || i.r === 'po' || i.k === 'oeuf' || i.u === 'boîte' ? 3 : i.r === 'fl' && i.u === 'g' ? 2 : 1; t += w;
+    if (couvre(st, i, n)) { a += w; ai.push(i); if (st[ck(i.k)].vite) soon++; } else manque.push(i);
+  }
+  return { ai, manque, soon, part: t ? a / t : 0 };
+}
+function idees(max) {
+  const st = stock(); if (!Object.keys(st).length) return [];
+  return all().filter(permis).map(rec => ({ rec, d: dispo(rec, st) })).filter(x => x.d.ai.length).map(x => ({ ...x, sc: x.d.part + .22 * x.d.soon - .03 * x.d.manque.length + (S.fav[x.rec.id]?.v === 1 ? .1 : 0) })).sort((x, y) => y.sc - x.sc).slice(0, max);
+}
+function lireStock(t) {
+  t = t.trim(); let i = lireIng(t, 1); if (!i) return null;
+  const m = !/^\d/.test(t) && t.match(/^(.+?)\s*[:x]?\s+(\d.*)$/); if (m) i = lireIng(m[2] + ' ' + m[1], 1) || i;          // « œufs 6 »
+  const nom = i.k ? CAT[i.k].n : i.n, c = i.k ? CAT[i.k] : connu(i.n); let un = i.k ? c.u : i.u, q = i.q || null;
+  if (c && un !== c.u) { if (c.u === 'g' && un === 'p' && c.w && q) { q *= c.w; un = 'g'; } else if (un === 'p') { q = null; un = c.u; } }
+  if (c?.f.includes('P')) q = null;
+  return { n: c ? c.n : nom, k: c ? c.k : norm(nom) || nom, un, q, r: c ? c.r : guess(nom) };
+}
+function mettre(o) {
+  const e = Object.values(S.fri).find(x => !x.del && !x.x && !x.z && x.k === o.k && x.un === o.un && x.q != null && o.q != null && x.d === today());
+  if (e) { e.q += o.q; touch(e); } else S.fri[uid()] = touch({ ...o, d: today(), ...(o.r === 'su' ? { z: 1 } : {}) });
+}
+function consomme(rec, n) {
+  for (const x of rec.ing) {
+    const i = ingOf(x); let b = i.q * n;
+    for (const o of frigo().filter(o => ck(o.k) === ck(i.k) && o.un === i.u && o.q != null && !perime(o)).sort((p, q) => p.left - q.left)) {
+      if (b <= 0) break; const e = S.fri[o.id], p = Math.min(b, e.q); b -= p; e.q = Math.round((e.q - p) * 100) / 100;
+      if (e.q <= (i.u === 'g' || i.u === 'ml' ? 9 : .15)) e.del = 1; touch(e);
+    }
+  }
+  if (S.set.fruits) for (const o of frigo().filter(o => o.k === 'fruits' && o.q != null).slice(0, 1)) { const e = S.fri[o.id]; e.q -= n; if (e.q < 1) e.del = 1; touch(e); }
+}
+/* Fait une action et permet de l'annuler */
+function avec(msg, f) {
+  const av = JSON.parse(JSON.stringify(S)); f(); save();
+  toast(msg, 'Annuler', () => {
+    for (const k of SOLO) if (canon(S[k]) !== canon(av[k])) S[k] = touch({ ...av[k], u: S[k].u });
+    for (const k of MAPS) for (const i in S[k]) if (canon(S[k][i]) !== canon(av[k][i])) S[k][i] = touch(av[k][i] ? { ...av[k][i], del: av[k][i].del || 0, u: S[k][i].u } : { ...S[k][i], del: 1 });
+    save();
+  });
+}
+function ranger() {
+  for (const b of besoins()) if (b.ok && !b.pl) { const q = b.u === 'g' || b.u === 'ml' ? Math.ceil(b.q / 10 - .001) * 10 : Math.ceil(b.q - .001); mettre({ n: b.key === 'fruits' ? 'Fruits de saison' : b.n, k: b.k, un: b.u, q: q || null, r: b.r }); const c = S.chk[S.plan.id + '/' + b.key]; c.del = 1; touch(c); }
+  for (const x of Object.values(S.man)) if (!x.del && x.ok) { if (x.r !== 'hy' && x.r !== 'di') { const o = lireStock(((x.q || '') + ' ' + x.n).trim()); if (o) mettre({ ...o, r: connu(x.n) ? o.r : x.r }); } x.del = 1; touch(x); }
+}
+let plus = false;
+function drawFrigo() {
+  const F = frigo().sort((x, y) => x.left - y.left || x.n.localeCompare(y.n, 'fr')), v = $('#fbody');
+  $('#nfri').textContent = F.length ? `${F.length} article${F.length > 1 ? 's' : ''}` : '';
+  if (!F.length) { v.innerHTML = `<p class="mut" style="margin-top:20px">Note ce que tu as chez toi, séparé par des virgules. Les recettes possibles s'afficheront ici.</p><p class="mut" style="margin-top:10px">Ensuite, tes courses s'y rangent en un geste depuis la liste, et chaque plat cuisiné retire ses ingrédients.</p>`; return; }
+  const I = idees(plus ? 15 : 4), l = o => `<div class="it fr"><button class="ck" data-a="stock" data-id="${o.id}"><span class="nm">${esc(o.n)}${delai(o) ? `<small class="${vite(o) ? 'al' : ''}">${delai(o)}</small>` : ''}</span></button><button class="qt" data-a="stock" data-id="${o.id}" aria-label="Modifier ${esc(o.n)}">${esc(o.q == null ? '···' : qte(o.q, o.un, CAT[o.k]?.w))}</button><button class="fini" data-a="fini" data-id="${o.id}">Fini</button></div>`;
+  let h = '';
+  if (I.length) h += `<h2 style="margin:24px 0 6px">À cuisiner avec ce que tu as</h2><div class="rl">${I.map(({ rec, d }) => `<button class="meal" data-a="cuisine" data-r="${esc(rec.id)}">${plate(rec.y)}<div><b>${esc(rec.n)}</b><span>${duree(rec.t)}, ${d.manque.length ? `il manque ${esc(d.manque.slice(0, 3).map(i => i.n.toLowerCase()).join(', '))}${d.manque.length > 3 ? ` et ${d.manque.length - 3} de plus` : ''}` : 'tu as tout'}</span></div></button>`).join('')}</div>${plus ? '' : '<button class="btn t" style="padding:0" data-a="plus">Voir plus d\'idées</button>'}`;
+  for (const [t, c, L] of [['À utiliser vite', '--vr', F.filter(vite)], ['Frais', '--leg', F.filter(o => !vite(o) && !o.z && DUREE[o.r])], ['Placards et congélateur', '--fec', F.filter(o => !vite(o) && (o.z || !DUREE[o.r]))]]) if (L.length) h += `<div class="ray" style="--rc:var(${c})"><h2>${t}<span>${L.length}</span></h2>${L.map(l).join('')}</div>`;
+  v.innerHTML = h;
+}
+function ficheStock(id) {
+  const x = S.fri[id]; if (!x) return;
+  sheet(`<h2>${esc(x.n)}</h2><label class="fld"><span>Quantité restante</span><input type="text" id="sq" value="${x.q == null ? '' : esc(x.un === 'p' ? String(x.q).replace('.', ',') : String(Math.round(x.q * 100) / 100).replace('.', ',') + ' ' + x.un)}" placeholder="Vide si tu ne sais pas"></label><label class="fld"><span>Date limite sur l'emballage</span><input type="date" id="sx" value="${x.x || ''}"></label><button class="sw" role="switch" id="sz" aria-checked="${!!x.z}" style="margin-top:10px"><span>Au congélateur</span><i></i></button><div class="row" style="margin-top:20px"><button class="btn" data-a="stockok" data-id="${id}">Enregistrer</button><button class="btn t" data-a="fini" data-id="${id}">C'est fini</button></div>`);
+  $('#sz').onclick = e => e.currentTarget.setAttribute('aria-checked', e.currentTarget.getAttribute('aria-checked') !== 'true');
+}
+
 /* ---------- Menu ---------- */
 const groupe = g => S.plan.sl.filter(s => s.g === g && s.r);
 function creneaux(start) {
@@ -152,6 +237,7 @@ function creneaux(start) {
 function proposer(start) {
   const base = creneaux(start), pool = all().filter(permis); if (!base.length || !pool.length) return null;
   const recents = new Set(S.hist.ids), poids = r => (r.s && r.s !== saison ? .08 : 1) * (recents.has(r.id) ? .15 : 1) * (S.fav[r.id]?.v === 1 ? 2.2 : 1);
+  const st = stock(), aide = Object.fromEntries(pool.map(x => { const d = dispo(x, st); return [x.id, Math.min(6, d.ai.length * 1.2 * d.part + d.soon * 2.5)]; }));
   let best = null, bs = -1e9;
   for (let n = 0; n < 700; n++) {
     const sl = base.map(s => ({ ...s, r: null, g: '' })), used = new Set(); let sc = 0;
@@ -159,8 +245,8 @@ function proposer(start) {
       if (sl[i].r) continue;
       const we = [0, 6].includes(day(start, sl[i].d).getDay());
       let ok = pool.filter(r => !used.has(r.id) && (we || r.t <= S.set.vite)); if (!ok.length) ok = pool.filter(r => !used.has(r.id)); if (!ok.length) ok = pool;
-      const w = ok.map(poids), tot = w.reduce((a, b) => a + b, 0); let x = Math.random() * tot, k = 0; while (k < ok.length - 1 && (x -= w[k]) > 0) k++;
-      const r = ok[k], g = 'g' + i; used.add(r.id); sl[i].r = r.id; sl[i].g = g; sc += poids(r);
+      const w = ok.map(x => poids(x) * (1 + aide[x.id])), tot = w.reduce((a, b) => a + b, 0); let x = Math.random() * tot, k = 0; while (k < ok.length - 1 && (x -= w[k]) > 0) k++;
+      const r = ok[k], g = 'g' + i; used.add(r.id); sl[i].r = r.id; sl[i].g = g; sc += poids(r) + aide[r.id];
       if (S.set.dbl && r.g) { const c = [i + 2, i + 1].find(j => sl[j] && !sl[j].r && sl[j].d - sl[i].d <= 2 && sl[j].d > sl[i].d); if (c) { sl[c].r = r.id; sl[c].g = g; } }
     }
     const b = bilan(sl), M = sl.length, cible = M >= 5 ? 2 : 1, has = y => pool.some(r => y.includes(r.y));
@@ -186,6 +272,7 @@ function bilan(sl) {
 }
 function lancer(start) {
   const sl = proposer(start); if (!sl) return toast(creneaux(start).length ? 'Aucune recette ne correspond à tes réglages' : 'Choisis au moins un repas dans les réglages');
+  if (S.plan.id && !finie()) ranger();
   const avant = S.plan, h = S.hist;
   if (avant.id) S.hist = touch({ ids: [...new Set([...avant.sl.map(s => s.r).filter(Boolean), ...h.ids])].slice(0, 14) });
   S.plan = touch({ u: avant.u, id: uid(), start, sl }); save(); scrollTo(0, 0);
@@ -198,7 +285,9 @@ function drawMenu() {
   const b = bilan(p.sl), M = b.n, cib = M >= 5 ? 2 : 1, ex = S.set.ex, fois = n => n < cib ? `${n} sur ${cib}` : `${n} fois`, li = (c, t, val, ko) => `<li class="${ko ? 'ko' : ''}"><i class="dot" style="background:var(${c})"></i>${t}<b>${val}</b></li>`;
   const d0 = day(p.start), d6 = day(p.start, 6), f = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   let h = `<div class="top"><div><h1>Menu</h1><p class="mut">Du ${f(d0)} au ${f(d6)}</p></div><button class="btn s" data-a="semaine">Nouvelle semaine</button></div>`;
-  if (finie()) h += `<div class="rep"><h3>Cette semaine est terminée</h3><p style="margin:6px 0 12px">Propose-toi un nouveau menu pour préparer les prochaines courses.</p><button class="btn" data-a="semaine">Nouvelle semaine</button></div>`;
+  const oubli = p.sl.findIndex(s => s.r && !s.f && iso(day(p.start, s.d)) < today() && REC(s.r));
+  if (finie() && oubli < 0) h += `<div class="rep"><h3>Cette semaine est terminée</h3><p style="margin:6px 0 12px">Propose-toi un nouveau menu pour préparer les prochaines courses.</p><button class="btn" data-a="semaine">Nouvelle semaine</button></div>`;
+  if (oubli >= 0) h += `<div class="rep"><h3>Tu as cuisiné ce plat ?</h3><p style="margin:6px 0 12px">${esc(REC(p.sl[oubli].r).n)}, prévu ${day(p.start, p.sl[oubli].d).toLocaleDateString('fr-FR', { weekday: 'long' })}.</p><div class="row"><button class="btn" data-a="fait" data-i="${oubli}">Oui</button><button class="btn s" data-a="retirer" data-i="${oubli}">Non</button></div></div>`;
   h += `<button class="rep" data-a="reperes" style="width:100%;display:block" aria-label="Équilibre de la semaine, voir les repères"><h3>Équilibre de la semaine</h3><ul>
     ${ex.includes('F') ? '' : li('--pm', 'Poisson', fois(b.poisson), b.poisson < cib)}${ex.includes('F') ? '' : li('--pg', 'Dont gras', b.gras ? 'oui' : 'non', !b.gras)}
     ${li('--ls', 'Légumes secs', fois(b.ls), b.ls < cib)}${li('--vr', 'Viande', `${Math.round(b.viande / 10) * 10} g`, b.viande > 500)}</ul></button><div>`;
@@ -208,7 +297,7 @@ function drawMenu() {
     h += `<div class="day ${iso(D) === today() ? 'now' : ''}"><div class="dn">${JOURS[D.getDay()]}<small>${D.getDate()}</small></div><div>`;
     for (const s of ss) {
       const r = s.r && REC(s.r), g = r && groupe(s.g), reste = g && g[0] !== p.sl[s.i], M2 = ss.length > 1 ? (s.m === 'midi' ? 'Midi, ' : 'Soir, ') : '';
-      h += r ? `<button class="meal" data-a="repas" data-i="${s.i}">${plate(r.y)}<div><b>${esc(r.n)}</b><span>${M2}${reste ? 'déjà cuisiné, à réchauffer' : `${duree(r.t)}${g.length > 1 ? `, à cuisiner pour ${g.length} repas` : ''}`}</span></div></button>`
+      h += r ? `<button class="meal" data-a="repas" data-i="${s.i}">${plate(r.y)}<div><b>${esc(r.n)}</b><span>${M2}${s.f && !reste ? 'cuisiné' : reste ? (s.f ? 'reste à réchauffer' : 'reste du même plat') : `${duree(r.t)}${g.length > 1 ? `, à cuisiner pour ${g.length} repas` : ''}`}</span></div></button>`
         : `<button class="meal" data-a="remplir" data-i="${s.i}"><i class="void"></i><div><b>${M2}Rien de prévu</b><span>Toucher pour choisir un plat</span></div></button>`;
     }
     h += '</div></div>';
@@ -222,13 +311,18 @@ function plage() {
 
 /* ---------- Liste ---------- */
 function besoins() {
-  const m = {}, P = S.set.pers;
+  const m = {}, P = S.set.pers, st = stock(), pris = {};
   for (const s of S.plan.sl) {
-    const r = s.r && REC(s.r); if (!r) continue;
-    for (const x of r.ing) { const i = ingOf(x), key = i.k + '|' + i.u; (m[key] ||= { key, n: i.n, r: i.r, u: i.u, w: i.w, pl: i.f.includes('P'), q: 0, de: new Set() }).q += i.q * P; m[key].de.add(r.n); }
-    if (S.set.fruits) (m.fruits ||= { key: 'fruits', n: saison === 'h' ? 'Fruits de saison (pommes, clémentines, kiwis)' : 'Fruits de saison (fraises, pêches, abricots)', r: 'fl', u: 'p', w: 0, q: 0, de: new Set(['Un fruit par repas prévu']) }).q += P;
+    const r = s.r && !s.f && iso(day(S.plan.start, s.d)) >= today() && REC(s.r); if (!r) continue;
+    for (const x of r.ing) { const i = ingOf(x), key = i.k + '|' + i.u; (m[key] ||= { key, k: i.k, n: i.n, r: i.r, u: i.u, w: i.w, pl: i.f.includes('P'), q: 0, de: new Set() }).q += i.q * P; m[key].de.add(r.n); }
+    if (S.set.fruits) (m.fruits ||= { key: 'fruits', k: 'fruits', n: saison === 'h' ? 'Fruits de saison (pommes, clémentines, kiwis)' : 'Fruits de saison (fraises, pêches, abricots)', r: 'fl', u: 'p', w: 0, q: 0, de: new Set(['Un fruit par repas prévu']) }).q += P;
   }
-  return Object.values(m).map(o => { const c = S.chk[S.plan.id + '/' + o.key]; return { ...o, ok: !!c && !c.del && c.q >= o.q - .01 }; });
+  for (const o of Object.values(m)) {
+    const s = st[ck(o.k)]; if (!s) continue; const id = ck(o.k) + '|' + o.u, reste = Math.max(0, (s.q[o.u] || 0) - (pris[id] || 0)), p = Math.min(reste, o.q); pris[id] = (pris[id] || 0) + p; o.q = Math.round((o.q - p) * 1000) / 1000;
+    if (o.q > .01 && !o.pl && (s.flou || s.q[o.u] == null)) o.pl = o.voir = true;                                          // présent sans quantité : à vérifier
+    if (o.q <= (o.u === 'g' || o.u === 'ml' ? 9 : .1)) o.nul = true;
+  }
+  return Object.values(m).filter(o => !o.nul).map(o => { const c = S.chk[S.plan.id + '/' + o.key]; return { ...o, ok: !!c && !c.del && c.q >= o.q - .01 }; });
 }
 const manuels = () => Object.entries(S.man).filter(([, x]) => !x.del).map(([id, x]) => ({ id, n: x.n, r: x.r, qt: x.q, ok: !!x.ok }));
 const COCHE = '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>';
@@ -240,14 +334,14 @@ function drawListe() {
   const deja = new Set(main.map(x => norm(x.n)));
   const hab = Object.values(S.hab).filter(h => h.c > 1 && !deja.has(norm(h.n))).sort((a, b) => b.c - a.c).slice(0, 6);
   let h = hab.length ? `<div class="chips" style="margin-top:12px" aria-label="Articles habituels">${hab.map(x => `<button class="chip" data-a="hab" data-n="${esc(x.n)}">+ ${esc(x.n)}</button>`).join('')}</div>` : '';
-  if (!main.length) h += `<p class="mut" style="margin-top:24px">Ta liste est vide. Propose un menu pour la remplir, ou ajoute un article ci-dessus.</p>`;
+  if (!main.length) h += `<p class="mut" style="margin-top:24px">${S.plan.sl.some(s => s.r) ? 'Tu as tout ce qu\'il faut pour ton menu.' : 'Ta liste est vide. Propose un menu pour la remplir, ou ajoute un article ci-dessus.'}</p>`;
   for (const r of S.set.ray) {
     const L = main.filter(x => x.r === r).sort((a, b) => a.ok - b.ok || a.n.localeCompare(b.n, 'fr')); if (!L.length) continue;
     const k = L.filter(x => !x.ok).length;
     h += `<div class="ray" style="--rc:${RAY[r][1]}"><h2>${RAY[r][0]}<span>${k || 'fini'}</span></h2>${L.map(ligne).join('')}</div>`;
   }
-  if (main.length && main.some(x => x.id && x.ok)) h += `<button class="btn s w" style="margin-top:22px" data-a="vider">Retirer mes articles déjà pris</button>`;
-  if (pl.length) h += `<details ${dOpen ? 'open' : ''} id="plac"><summary>Vérifier mes placards (${pl.filter(x => !x.ok).length})</summary><p class="mut sm">Huiles, épices et condiments utilisés cette semaine. Coche ce que tu as déjà.</p>${pl.sort((a, b) => a.n.localeCompare(b.n, 'fr')).map(ligne).join('')}</details>`;
+  if (main.some(x => x.ok)) h += `<button class="btn w" style="margin-top:22px" data-a="ranger">Ranger mes courses dans le frigo</button>`;
+  if (pl.length) h += `<details ${dOpen ? 'open' : ''} id="plac"><summary>Vérifier mes placards (${pl.filter(x => !x.ok).length})</summary><p class="mut sm">Condiments de la semaine, et articles de ton frigo sans quantité. Coche ce que tu as en quantité suffisante.</p>${pl.sort((a, b) => a.n.localeCompare(b.n, 'fr')).map(ligne).join('')}</details>`;
   $('#lbody').innerHTML = h; const d = $('#plac'); if (d) d.ontoggle = () => dOpen = d.open;
   $('#sug').innerHTML = [...new Set([...Object.values(S.hab).map(x => x.n), ...Object.values(CAT).map(x => x.n)])].map(n => `<option value="${esc(n)}">`).join('');
 }
@@ -278,12 +372,13 @@ function sheet(h) { $('#dbody').innerHTML = h; if (!D.open) D.showModal(); D.scr
 const fermer = () => D.open && D.close();
 D.addEventListener('close', () => { const f = onClose; onClose = null; f && f(); });
 D.addEventListener('click', e => { if (e.target === D) D.close(); });
-function fiche(id, i) {
-  const r = REC(id); if (!r) return; const g = i != null ? groupe(S.plan.sl[i].g) : [1], P = S.set.pers, n = P * g.length, fv = S.fav[id]?.v || 0;
+function fiche(id, i, fr) {
+  const r = REC(id); if (!r) return; const g = i != null ? groupe(S.plan.sl[i].g) : [1], P = S.set.pers, n = P * g.length, fv = S.fav[id]?.v || 0, ST = stock();
   sheet(`<h2>${esc(r.n)}</h2><p class="mut" style="margin:6px 0 14px">${TYPES[r.y][0]}, ${duree(r.t)}. Quantités pour ${P} personne${P > 1 ? 's' : ''}${g.length > 1 ? ` et ${g.length} repas` : ''}.</p>
-  ${i != null ? `<div class="row"><button class="btn" data-a="changer" data-i="${i}">Changer de plat</button><button class="btn s" data-a="retirer" data-i="${i}">Je ne mange pas là</button></div>` : ''}
+  ${i != null ? `${S.plan.sl[i].f ? '<p class="mut">Déjà cuisiné.</p>' : ''}<div class="row" ${S.plan.sl[i].f ? 'hidden' : ''}><button class="btn" data-a="fait" data-i="${i}">C'est cuisiné</button><button class="btn s" data-a="changer" data-i="${i}">Changer de plat</button><button class="btn s" data-a="retirer" data-i="${i}">Je ne mange pas là</button></div>` : ''}
   ${i != null && S.plan.sl[i].d > 2 && (frais(r).po || frais(r).bo) ? `<p class="rep" style="margin:16px 0 0">${frais(r).po ? 'Le poisson frais se garde un à deux jours. Pour ce repas, prends-le surgelé ou congèle-le dès l\'achat.' : 'Vérifie que la date limite de la viande va jusqu\'à ce repas, ou congèle-la dès l\'achat.'}</p>` : ''}
-  <h3>Ingrédients</h3><ul class="ing">${r.ing.map(x => { const o = ingOf(x); return `<li><span>${esc(o.n)}</span><span class="mut">${esc(qte(o.q * n, o.u, o.w))}</span></li>`; }).join('')}</ul>
+  ${fr ? `<div class="row"><button class="btn" data-a="cuit" data-r="${esc(id)}">C'est cuisiné</button>${dispo(r).manque.length ? `<button class="btn s" data-a="manque" data-r="${esc(id)}">Ajouter ce qui manque à la liste</button>` : ''}</div>` : ''}
+  <h3>Ingrédients</h3><ul class="ing">${r.ing.map(x => { const o = ingOf(x); return `<li><span>${esc(o.n)}${!o.f.includes('P') && couvre(ST, o, n) ? '<small class="ok">chez toi</small>' : ''}</span><span class="mut">${esc(qte(o.q * n, o.u, o.w))}</span></li>`; }).join('')}</ul>
   <h3>Préparation</h3><ol>${r.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
   ${origine(r)}
   ${g.length > 1 ? '<p class="mut sm" style="margin-top:12px">Mets la part restante au frigo dès qu\'elle a refroidi et réchauffe-la bien.</p>' : ''}
@@ -293,7 +388,7 @@ function alternatives(i) {
   const sl = S.plan.sl, s = sl[i], cur = s.r && REC(s.r), g = s.r ? groupe(s.g).length : 1, pris = new Set(sl.map(x => x.r));
   const autres = sl.filter(x => !(s.r && x.g === s.g)), b = bilan(autres), M = sl.filter(x => x.r).length, cib = M >= 5 ? 2 : 1;
   let L = all().filter(r => permis(r) && !pris.has(r.id) && (g < 2 || r.g) && (!r.s || r.s === saison));
-  const sc = r => (r.y === cur?.y ? 2 : 0) + ((r.y === 'pg' || r.y === 'pm') && b.poisson < cib ? 4 : 0) + (r.y === 'pg' && !b.gras ? 3 : 0) + (r.y === 'ls' && b.ls < cib ? 4 : 0) - (r.y === 'vr' && b.nv >= 2 ? 6 : 0) + (S.fav[r.id]?.v === 1 ? 1.5 : 0) + Math.random() * 3 - (r.t > S.set.vite ? 2 : 0);
+  const sc = r => (r.y === cur?.y ? 2 : 0) + ((r.y === 'pg' || r.y === 'pm') && b.poisson < cib ? 4 : 0) + (r.y === 'pg' && !b.gras ? 3 : 0) + (r.y === 'ls' && b.ls < cib ? 4 : 0) - (r.y === 'vr' && b.nv >= 2 ? 6 : 0) + (S.fav[r.id]?.v === 1 ? 1.5 : 0) + Math.random() * 3 - (r.t > S.set.vite ? 2 : 0) + dispo(r).part * 5;
   return L.map(r => [sc(r), r]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]);
 }
 let cible = null;
@@ -304,7 +399,7 @@ function changer(i) {
   const f = () => $('#lch').innerHTML = filtre($('#ich').value, '').map(r => ligneR(r, 'poser')).join(''); $('#ich').oninput = f; f();
 }
 function majPlan(f) { const sl = S.plan.sl.map(s => ({ ...s })); f(sl); S.plan = touch({ ...S.plan, sl }); save(); }
-function poser(id) { const i = cible; majPlan(sl => { const s = sl[i]; if (s.r) { const g = s.g; sl.forEach(x => { if (x.g === g && x.r) x.r = id; }); } else { s.r = id; s.g = uid(); } }); fermer(); toast('Menu et liste mis à jour'); }
+function poser(id) { const i = cible; majPlan(sl => { const s = sl[i]; if (s.r) { const g = s.g; sl.forEach(x => { if (x.g === g && x.r && !x.f) x.r = id; }); } else { s.r = id; s.g = uid(); } }); fermer(); toast('Menu et liste mis à jour'); }
 function reglages() {
   const s = S.set, J = [1, 2, 3, 4, 5, 6, 0], sw = (k, t, d) => `<button class="sw" role="switch" aria-checked="${!!s[k]}" data-a="sw" data-k="${k}"><span>${t}<br><span class="mut sm">${d}</span></span><i></i></button>`;
   const y = D.open && $('#rgl') ? D.scrollTop : 0;
@@ -334,6 +429,7 @@ function lireIng(t, p) {
   const m = t.trim().match(/^(\d+(?:[.,]\d+)?)?\s*(?:(kg|g|cl|ml|l|càs|cas|cs|càc|cac|cc|boîtes?|boites?|tranches?|gousses?|bottes?)(?=[\s]))?\s*(?:de\s+|d['’])?(.+)$/i); if (!m) return null;
   const k = m[2] ? norm(m[2]).replace(/s$/, w => m[2].length > 3 ? '' : w) : '', u = UN[k] || 'p', q = (m[1] ? +m[1].replace(',', '.') : 0) * (MU[k] || 1) / p, n = m[3].trim(), c = CATN[norm(n)];
   if (c && c.u === u) return { k: c.k, q };
+  if (c && u === 'p' && c.u === 'g' && c.w) return { k: c.k, q: q * c.w };
   return { n: n[0].toUpperCase() + n.slice(1), q, u, r: c ? c.r : guess(n) };
 }
 function editeur(id) {
@@ -368,7 +464,14 @@ const A = {
   article, hab: e => ajouter(e.dataset.n),
   artok: e => { const x = S.man[e.dataset.id]; x.q = $('#aq').value.trim(); x.r = $('#ar').value; touch(x); const k = norm(x.n); if (S.hab[k]) { S.hab[k].r = x.r; touch(S.hab[k]); } save(); fermer(); },
   artdel: e => { const x = S.man[e.dataset.id]; x.del = 1; touch(x); save(); fermer(); toast(`${x.n} supprimé`, 'Annuler', () => { const y = S.man[e.dataset.id]; y.del = 0; touch(y); save(); }); },
-  vider: () => { const ids = Object.keys(S.man).filter(i => S.man[i].ok && !S.man[i].del); ids.forEach(i => { S.man[i].del = 1; touch(S.man[i]); }); save(); toast('Articles retirés', 'Annuler', () => { ids.forEach(i => { S.man[i].del = 0; touch(S.man[i]); }); save(); }); },
+  ranger: () => avec('Courses rangées dans le frigo', ranger),
+  fait: e => { const i = +e.dataset.i, s = S.plan.sl[i], g = s.g, n = groupe(g).filter(x => !x.f).length, rec = REC(s.r); fermer(); avec('Ingrédients retirés du frigo', () => { consomme(rec, n * S.set.pers); S.plan = touch({ ...S.plan, sl: S.plan.sl.map(x => x.g === g && x.r ? { ...x, f: 1 } : x) }); }); },
+  cuisine: e => fiche(e.dataset.r, undefined, true),
+  cuit: e => { const rec = REC(e.dataset.r); fermer(); avec('Ingrédients retirés du frigo', () => consomme(rec, S.set.pers)); },
+  manque: e => { const d = dispo(REC(e.dataset.r)); fermer(); avec('Ajouté à la liste', () => d.manque.forEach(i => { S.man[uid()] = touch({ n: i.n, q: qte(i.q * S.set.pers, i.u, i.w, 1), r: i.r }); })); },
+  stock: e => ficheStock(e.dataset.id), plus: () => { plus = true; drawFrigo(); },
+  fini: e => { const id = e.dataset.id; fermer(); avec(`${S.fri[id].n} retiré`, () => { S.fri[id].del = 1; touch(S.fri[id]); }); },
+  stockok: e => { const x = S.fri[e.dataset.id], v = $('#sq').value.trim(); if (!v) x.q = null; else { const o = lireStock(v.replace(/^([\d.,]+)$/, `$1${x.un === 'p' ? '' : ' ' + x.un}`) + ' ' + x.n); if (o && o.q != null) { x.q = o.q; x.un = o.un; } } x.x = $('#sx').value || ''; x.z = $('#sz').getAttribute('aria-checked') === 'true' ? 1 : 0; touch(x); save(); fermer(); },
   pers: e => setS({ pers: Math.min(10, Math.max(1, S.set.pers + +e.dataset.n)) }), sw: e => setS({ [e.dataset.k]: S.set[e.dataset.k] ? 0 : 1 }), vite: e => setS({ vite: +e.dataset.n }),
   cren: e => { const a = [...S.set[e.dataset.m]]; a[+e.dataset.j] ^= 1; setS({ [e.dataset.m]: a }); },
   ex: e => { const k = e.dataset.k; setS({ ex: S.set.ex.includes(k) ? S.set.ex.replace(k, '') : S.set.ex + k }); },
@@ -378,16 +481,17 @@ const A = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) return A[b.dataset.a](b); const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; draw(); scrollTo(0, 0); } });
 $('#fadd').onsubmit = e => { e.preventDefault(); ajouter($('#iadd').value); $('#iadd').value = ''; $('#iadd').focus(); };
+$('#ffri').onsubmit = e => { e.preventDefault(); const L = $('#ifri').value.split(/,\s+|,(?=\D)|;|\n/).filter(x => x.trim()).map(lireStock).filter(Boolean); if (!L.length) return; L.forEach(mettre); $('#ifri').value = ''; save(); toast(L.length > 1 ? `${L.length} articles ajoutés` : `${L[0].n} : ajouté`); };
 $('#irec').oninput = drawRec;
 let tt; function toast(m, b, f) { const t = $('#toast'); t.innerHTML = `<span>${esc(m)}</span>${b ? `<button>${b}</button>` : ''}`; t.hidden = false; if (b) t.querySelector('button').onclick = () => { t.hidden = true; f(); }; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, b ? 6000 : 2600); }
 
 /* ---------- Affichage ---------- */
 const large = matchMedia('(min-width:960px)');
 function draw() {
-  const duo = large.matches && tab !== 'recettes'; $('#app').classList.toggle('duo', duo);
-  $('#v-menu').hidden = !(tab === 'menu' || duo); $('#v-liste').hidden = !(tab === 'liste' || duo); $('#v-recettes').hidden = tab !== 'recettes';
+  const duo = large.matches && (tab === 'menu' || tab === 'liste'); $('#app').classList.toggle('duo', duo);
+  $('#v-menu').hidden = !(tab === 'menu' || duo); $('#v-liste').hidden = !(tab === 'liste' || duo); $('#v-recettes').hidden = tab !== 'recettes'; $('#v-frigo').hidden = tab !== 'frigo';
   $$('#nav [data-t]').forEach(b => b.dataset.t === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  drawMenu(); drawListe(); drawRec();
+  drawMenu(); drawListe(); drawRec(); drawFrigo();
 }
 large.onchange = draw;
 function entree() { $('#porte').hidden = true; $('#app').hidden = $('#nav').hidden = false; $('.ico').hidden = false; setEtat(sess ? etat || 'att' : 'local'); draw(); sync(); }
@@ -406,5 +510,5 @@ addEventListener('online', sync); addEventListener('offline', () => sess && setE
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!$('#app').hidden) draw(); sync(); } });
 if (sess || !CLOUD || get('mescourses.local')) entree(); else porte();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-window.__t = { S: () => S, bilan, besoins, all, REC, merge, lireIng, proposer };
+window.__t = { S: () => S, bilan, besoins, all, REC, merge, lireIng, proposer, lireStock, idees, frigo, dispo };
 })();

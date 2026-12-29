@@ -50,7 +50,6 @@ maquereau|Filets de maquereau frais|po|g||F
 crevette|Crevettes cuites|po|g||G
 moules|Moules|po|g||G
 beurre|Beurre|fr|g||PL
-chevre|Bûche de chèvre|fr|g||L
 comte|Comté|fr|g||L
 creme|Crème légère|fr|ml||L
 feta|Feta|fr|g||L
@@ -228,9 +227,9 @@ Cuis les endives 30 minutes à l'eau bouillante, puis égoutte-les bien. / Entou
 #shakshuka|Shakshuka aux haricots rouges|20|oe||0|2861-shakshuka|un œuf de plus, pain complet ajouté
 oeuf 2, haricotr 0.2, tomateb 0.35, poivron 60, oignon 0.3, cumin 0.3, paprika 0.3, herbes 0.1, huilec 0.3, paincomplet 80
 Fais dorer l'oignon et le poivron dans l'huile à feu moyen. / Ajoute les tomates et laisse réduire quelques minutes, puis ajoute les haricots, le cumin et le paprika. / Forme un creux par œuf, casse-les dedans et cuis jusqu'à ce que le blanc soit pris. / Parsème de coriandre et sers avec le pain.
-#omelette|Omelette à la ciboulette et au chèvre|15|oe||0|crous janvier, semaine 3|salade, carottes et pain ajoutés
-oeuf 2, chevre 30, mache 50, carotte 100, paincomplet 70, herbes 0.1, beurre 3, vinaigre 0.5, huilec 0.5
-Bats les œufs avec la ciboulette ou les herbes et un peu de beurre fondu. / Cuis à feu moyen en remuant, ajoute le chèvre et replie. / Sers avec la salade, les carottes râpées assaisonnées et le pain.
+#omelette|Omelette à la ciboulette et au comté|15|oe||0|crous janvier, semaine 3|comté au lieu du chèvre, salade, carottes et pain ajoutés
+oeuf 2, comte 25, mache 50, carotte 100, paincomplet 70, herbes 0.1, beurre 3, vinaigre 0.5, huilec 0.5
+Bats les œufs avec la ciboulette ou les herbes et un peu de beurre fondu. / Cuis à feu moyen en remuant, ajoute le comté râpé et replie. / Sers avec la salade, les carottes râpées assaisonnées et le pain.
 #rizsaute|Riz cantonais aux légumes|50|oe||1|restos p. 12|plus d'œufs et de légumes, sans crevettes
 oeuf 1.5, riz 60, petitspois 100, carotte 100, jambon 0.5, oignon 0.5, huileo 0.5
 Cuis le riz et rince-le. / Fais revenir l'oignon, la carotte en petits dés et les petits pois jusqu'à ce qu'ils soient tendres. / Prépare une omelette et coupe-la en lanières. / Réchauffe le tout 3 minutes avec le jambon.
@@ -249,9 +248,9 @@ Lance le riz. Pendant sa cuisson, laisse mariner le tofu en dés dans le soja et
 #patesbroc|Pâtes complètes au brocoli|25|vg||1|1106-pates-completes-au-brocolis|plus de brocoli
 pates 65, brocoli 180, parmesan 15, tsechee 10, ail 0.5, huileo 0.5
 Cuis le brocoli et les pâtes, chacun dans son eau, puis égoutte. / Coupe les tomates séchées en petits morceaux et hache l'ail. / Réunis le tout à la poêle avec l'huile, 5 minutes à feu doux. / Ajoute le parmesan.
-#soupebutt|Velouté de butternut et tartine de chèvre|30|vg|h|1|ademe p. 37|tartine de chèvre au lieu du granola
-butternut 400, carotte 55, oignon 0.5, bouillon 0.4, paincomplet 80, chevre 40, huileo 1
-Fais revenir l'oignon, puis ajoute la courge et la carotte en morceaux. / Couvre de bouillon, laisse mijoter 15 à 20 minutes et mixe. / Passe le pain et le chèvre quelques minutes sous le gril pour accompagner.
+#soupebutt|Velouté de butternut et tartine au comté|30|vg|h|1|ademe p. 37|tartine au comté au lieu du granola
+butternut 400, carotte 55, oignon 0.5, bouillon 0.4, paincomplet 80, comte 30, huileo 1
+Fais revenir l'oignon, puis ajoute la courge et la carotte en morceaux. / Couvre de bouillon, laisse mijoter 15 à 20 minutes et mixe. / Passe le pain et le comté quelques minutes sous le gril pour accompagner.
 #ratatouille|Courgettes farcies au tofu et quinoa|90|vg|e|1|ademe p. 18|plus de tofu et de quinoa, comté au lieu du cantal
 courgette 250, tofu 60, quinoa 40, tomate 60, comte 12, oeuf 0.25, oignon 0.3, ail 0.5, herbes 0.1, herbesp 0.3, huileo 1
 Évide les courgettes. Fais mijoter leur chair 20 minutes avec l'oignon, les tomates, l'ail et les herbes. / Cuis le quinoa 10 minutes. / Mélange avec le tofu émietté, le fromage, l'œuf et le persil, puis farcis les courgettes. / Verse un fond d'eau dans le plat et enfourne 40 minutes à 180 °C.

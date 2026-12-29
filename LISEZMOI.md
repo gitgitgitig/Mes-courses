@@ -9,7 +9,7 @@ Menus équilibrés de la semaine, et la liste de courses qui va avec.
 3. **GitHub, créer le dépôt** : connecté au compte gitgitgitig, clique sur New repository. Nom : `mes-courses`. Visibilité : Public. Clique sur Create repository.
 4. **GitHub, envoyer les fichiers** : dans le dépôt vide, clique sur « uploading an existing file ». Ouvre le dossier, sélectionne tous les fichiers (Cmd + A) et glisse-les dans la page. Clique sur Commit changes. `index.html` doit apparaître directement à la racine du dépôt.
 5. **Mettre en ligne** : Settings > Pages. Source : Deploy from a branch. Branche : `main`, dossier `/ (root)`. Clique sur Save et attends jusqu'à 10 minutes.
-6. **Vérifier** : ouvre https://gitgitgitig.github.io/mes-courses/ et connecte-toi avec le compte de Mes finances. « À jour » doit s'afficher en haut à gauche.
+6. **Vérifier** : ouvre https://gitgitgitig.github.io/Mes-courses/ et connecte-toi avec le compte de Mes finances. « À jour » doit s'afficher en haut à gauche.
 7. **iPhone** : ouvre la même adresse dans Safari, puis Partager > Sur l'écran d'accueil. Connecte-toi une fois dans l'app.
 
 ## Si ça coince
