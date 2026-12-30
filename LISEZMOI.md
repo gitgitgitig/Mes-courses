@@ -25,6 +25,7 @@ Menus équilibrés de la semaine, et la liste de courses qui va avec.
 - **Frigo** : « Ajouter », puis touche les images de ce que tu as. Touche un aliment pour changer sa quantité ou demander à en avoir toujours.
 - **Repas** : ils se remplissent seuls. « Je peux acheter » prévoit une semaine équilibrée, « Je vide le frigo » limite les achats.
 - **Courses** : ce qui manque pour tes repas. Un article touché part tout de suite dans le frigo.
+- En plus des 48 recettes, l'app compose des plats avec ton stock et propose des remplacements (tes pâtes au lieu de nouilles). Ces plats composés sont signalés dans leur fiche.
 - Un repas dont le jour est passé est considéré comme mangé : ses ingrédients sont retirés du frigo, et tu peux l'annuler.
 
 ## Bon à savoir

@@ -8,13 +8,13 @@ kiwi|Kiwis|fl|p|🥝|6
 orange|Oranges|fl|p|🍊|4
 raisinf|Raisin|fl|p|🍇|1
 fraise|Fraises|fl|p|🍓|1
-lardon|Lardons|bo|p|🥓|1
-saucisse|Saucisses|bo|p|🌭|4
-steak|Steaks hachés|bo|p|🥩|2
-emmental|Fromage râpé|fr|p|🧀|1
-camembert|Camembert|fr|p|🧀|1
-fromageb|Fromage blanc|fr|p|🥣|1
-skyr|Skyr|fr|p|🥣|4
+lardon|Lardons|bo|p|🥓|1|VC
+saucisse|Saucisses|bo|p|🌭|4|VC
+steak|Steaks hachés|bo|p|🥩|2|V
+emmental|Fromage râpé|fr|p|🧀|1|L
+camembert|Camembert|fr|p|🧀|1|L
+fromageb|Fromage blanc|fr|p|🥣|1|L
+skyr|Skyr|fr|p|🥣|4|L
 compote|Compotes|eu|p|🍎|4
 cereale|Céréales|eu|p|🥣|1
 cafe|Café|eu|p|☕|1
@@ -29,6 +29,27 @@ eau|Eau|bs|p|💧|6
 jus|Jus de fruits|bs|p|🧃|1
 soda|Soda|bs|p|🥤|1
 biere|Bière|bs|p|🍺|6
-pizza|Pizza|su|p|🍕|1
+pizza|Pizza|su|p|🍕|1|L
 frite|Frites|su|p|🍟|1
-glace|Glace|su|p|🍨|1`;
+glace|Glace|su|p|🍨|1|L
+saladev|Salade verte|fl|p|🥬|1
+radis|Radis|fl|p|🌱|1
+fenouil|Fenouil|fl|g|🌿|300
+merguez|Merguez|bo|p|🌭|4|V
+chorizo|Chorizo|bo|p|🌭|1|VC
+bacon|Bacon|bo|p|🥓|1|VC
+cordonb|Cordons bleus|bo|p|🍗|2|OL
+veau|Escalopes de veau|bo|g|🥩|150|V
+cotep|Côtes de porc|bo|p|🥩|1|VC
+saumonf|Saumon fumé|po|p|🍣|1|F
+raclette|Raclette|fr|p|🧀|1|L
+bleu|Bleu ou roquefort|fr|p|🧀|1|L
+gnocchi|Gnocchis|fr|g|🥔|400
+pateb|Pâte brisée ou feuilletée|fr|p|🥧|1
+raviole|Ravioles ou raviolis frais|fr|p|🥟|1|L
+soupe|Soupe en brique|es|p|🍲|1
+lentilleboite|Lentilles en boîte|es|p|🥫|1
+paindemie|Pain de mie|pa|p|🍞|1
+poissonp|Poisson pané|su|p|🐟|1|F
+legumess|Poêlée de légumes surgelés|su|g|🥦|600
+hachesurg|Steaks hachés surgelés|su|p|🥩|4|V`;
