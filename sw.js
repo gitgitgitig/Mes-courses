@@ -1,6 +1,6 @@
 /* Rend l'app utilisable sans réseau. Changer VERSION à chaque mise à jour des fichiers. */
-const VERSION = 'courses-20261229-1';
-const FILES = ['./', 'index.html', 'app.js', 'recettes.js', 'config.js', 'police.woff2', 'manifest.webmanifest', 'icone-192.png'];
+const VERSION = 'courses-20261230-1';
+const FILES = ['./', 'index.html', 'app.js', 'recettes.js', 'aliments.js', 'config.js', 'police.woff2', 'manifest.webmanifest', 'icone-192.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

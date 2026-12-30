@@ -20,6 +20,13 @@ Menus équilibrés de la semaine, et la liste de courses qui va avec.
 
 `config.js` est déjà rempli avec l'adresse et la clé publique de ton projet Supabase.
 
+## Comment ça marche
+
+- **Frigo** : « Ajouter », puis touche les images de ce que tu as. Touche un aliment pour changer sa quantité ou demander à en avoir toujours.
+- **Repas** : ils se remplissent seuls. « Je peux acheter » prévoit une semaine équilibrée, « Je vide le frigo » limite les achats.
+- **Courses** : ce qui manque pour tes repas. Un article touché part tout de suite dans le frigo.
+- Un repas dont le jour est passé est considéré comme mangé : ses ingrédients sont retirés du frigo, et tu peux l'annuler.
+
 ## Bon à savoir
 
 - L'app marche sans réseau et se synchronise au retour de la connexion.
