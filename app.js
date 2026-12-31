@@ -142,6 +142,7 @@ const PC = { pg: '--pg', pm: '--pm', vo: '--vo', vr: '--vr', ls: '--ls', oe: '--
 const plate = y => `<svg class="plate" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26.5" fill="var(--plate)" stroke="var(--rim)" stroke-width="1.5"/><path d="M27 9a19 19 0 0 0 0 38z" fill="var(--leg)"/><path d="M29.500 9a19 19 0 0 1 17.500 17.500H29.500z" fill="var(${PC[y] || '--vg'})"/><path d="M47 29.500A19 19 0 0 1 29.500 47V29.500z" fill="var(--fec)"/></svg>`;
 
 const origine = r => {
+  if (r.ref === 'toi') return '<p class="mut" style="margin-top:18px">Ta recette : tu l\'as déjà cuisinée et trouvée bonne.</p>';
   if (r.compo) return '<p class="mut" style="margin-top:18px">Idée composée par l\'app avec ce que tu as, et non tirée d\'un livre de recettes. Goûte et ajuste.</p>';
   if (!r.ref) return '';
   const m = r.ref.match(/^([a-z]+) (.+)$/), [n, u] = window.SOURCES[m ? m[1] : 'mb'];
@@ -150,9 +151,12 @@ const origine = r => {
 const duree = t => t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + String(t % 60).padStart(2, '0') : '');
 const frais = r => ({ po: r.ing.some(i => ingOf(i).r === 'po'), bo: r.ing.some(i => ingOf(i).r === 'bo') });
 
+/* Tirages : au hasard pour les repas, reproductibles pour les listes d'idées */
+let alea = Math.random;
+const semer = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); alea = () => { h = h + 0x6D2B79F5 | 0; let x = Math.imul(h ^ h >>> 15, 1 | h); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
 /* ---------- Plats composés ---------- */
 /* Remplacements possibles, ingrédients facultatifs, poids d'une unité en grammes */
-const SUB = Object.fromEntries(`colin:cabillaud|cabillaud:colin|poulet:dinde|dinde:poulet,veau|bavette:steak,hachesurg|boeufhache:steak,hachesurg|riz:rizrond,quinoa,boulgour,semoule|rizrond:riz,orge|semoule:boulgour,quinoa,riz|quinoa:boulgour,semoule,riz|boulgour:quinoa,semoule,riz|orge:riz,boulgour,quinoa|nouille:pates|pates:nouille,gnocchi|oignon:oignonr,echalote|oignonr:oignon,echalote|echalote:oignon,oignonr|creme:yaourt,fromageb,laitcoco|yaourt:fromageb,skyr,creme|ricotta:fromageb,creme|comte:emmental,parmesan,raclette|parmesan:comte,emmental|feta:mozza|mozza:feta,emmental|mache:saladev,endive|endive:mache,saladev|paincomplet:baguette,paindemie|tortilla:paindemie|tomate:tomatec,tomateb|tomatec:tomate|tomateb:passata,tomate|passata:tomateb,tomate|haricotr:haricotb|haricotb:haricotr,poischiche|poischiche:haricotb,haricotr|lentillev:lentilleb,lentilleboite|lentilleb:lentillev,lentillec,lentilleboite|lentillec:lentilleb|maquereaub:sardine,thon|sardine:maquereaub,thon|thon:sardine,maquereaub|chourouge:choublanc,chouvert|choublanc:chouvert,chourouge|chouvert:choublanc|brocoli:choufleur,haricotv|choufleur:brocoli|courgette:aubergine|aubergine:courgette|patatedouce:patate,butternut|patate:patatedouce|butternut:patatedouce,carotte|navet:panais,carotte|panais:carotte,navet|epinard:mache|haricotv:petitspois,brocoli|petitspois:haricotv|laitcoco:creme|filetporc:cotep|jambon:bacon|lardon:bacon,jambon|saucisse:merguez|pomme:poire|noix:olive`.split('|').map(l => { const [k, v] = l.split(':'); return [k, v.split(',')]; }));
+const SUB = Object.fromEntries(`colin:cabillaud|cabillaud:colin|poulet:dinde|dinde:poulet,veau|bavette:steak,hachesurg|boeufhache:steak,hachesurg|riz:rizrond,quinoa,boulgour,semoule|rizrond:riz,orge|semoule:boulgour,quinoa,riz|quinoa:boulgour,semoule,riz|boulgour:quinoa,semoule,riz|orge:riz,boulgour,quinoa|nouille:pates|pates:nouille,gnocchi|oignon:oignonr,echalote|oignonr:oignon,echalote|echalote:oignon,oignonr|creme:yaourt,fromageb,laitcoco|yaourt:fromageb,skyr,creme|ricotta:fromageb,creme|comte:emmental,parmesan,raclette|parmesan:comte,emmental|feta:mozza|mozza:feta,emmental|mache:saladev,endive|endive:mache,saladev|paincomplet:baguette,paindemie|tortilla:paindemie|tomate:tomatec,tomateb|tomatec:tomate|tomateb:passata,tomate|passata:tomateb,tomate|haricotr:haricotb|haricotb:haricotr,poischiche|poischiche:haricotb,haricotr|lentillev:lentilleb,lentilleboite|lentilleb:lentillev,lentillec,lentilleboite|lentillec:lentilleb|maquereaub:sardine,thon|sardine:maquereaub,thon|thon:sardine,maquereaub|chourouge:choublanc,chouvert|choublanc:chouvert,chourouge|chouvert:choublanc|brocoli:choufleur,haricotv|choufleur:brocoli|courgette:aubergine|aubergine:courgette|patatedouce:patate,butternut|patate:patatedouce|butternut:patatedouce,carotte|navet:panais,carotte|panais:carotte,navet|epinard:mache|haricotv:petitspois,brocoli|petitspois:haricotv|laitcoco:creme|filetporc:cotep|jambon:bacon|lardon:bacon,jambon|saucisse:merguez|pomme:poire|noix:olive|lentilleboite:lentillev,lentilleb|paindemie:baguette,paincomplet|bleu:camembert,comte|camembert:raclette,comte|avoine:semoule`.split('|').map(l => { const [k, v] = l.split(':'); return [k, v.split(',')]; }));
 const OPT = new Set(['herbes', 'citron', 'raisin', 'tsechee', 'gingembre', 'olive', 'olivev', 'noix', 'celeri', 'cidre', 'parmesan']);
 const GR = { steak: 100, hachesurg: 100, saucisse: 100, merguez: 60, jambon: 40, bacon: 150, lardon: 200, chorizo: 200, cotep: 150, cordonb: 100, pilon: 90, emmental: 200, raclette: 300, camembert: 250, bleu: 150, fromageb: 500, skyr: 140, baguette: 250, paindemie: 500, tomateb: 400, haricotr: 265, haricotb: 265, poischiche: 265, lentilleboite: 130, thon: 100, sardine: 100, maquereaub: 120, saladev: 250, tortilla: 60, oignon: 100, oignonr: 100, echalote: 30, pomme: 150, poire: 150, saumonf: 120 };
 const PAQUET = new Set(['lardon', 'emmental', 'fromageb', 'raclette', 'bleu', 'bacon', 'saumonf', 'paindemie', 'frite', 'raviole', 'poissonp', 'pizza', 'radis', 'chorizo']);
@@ -201,6 +205,9 @@ function compose(id) {
   if (tpl === 'tar') { n = `Tartines gratinées, ${et([P?.[1], Y[1], ...cuit.map(k => LEG[k][0])].filter(Boolean))}${cru.length ? ', ' + et(cru.map(k => LEG[k][0])) : ''}`; st.push(P && p !== 'oeuf' ? P[4] + '.' : '', leg, `Garnis le pain, couvre de fromage et passe 8 minutes au four à 200 °C.`, p === 'oeuf' ? P[4] + ', pour poser dessus.' : '', froid); t = Math.max(15, tl + 12); g = false; po = .7; }
   if (tpl === 'wra') { add('tortilla', 2); n = `Wraps, ${et([P[1], ...nl])}`; st.push(P[4] + '.', leg, froid.replace(" et assaisonne avec l'huile et le vinaigre", ''), `Garnis les tortillas${X ? ' avec ' + X[2].replace(', hors du feu', '') : ''} et roule-les.`); t = Math.max(15, tl + 8); g = false; po = .9; }
   if (tpl === 'qui') { add('pateb', .3); add('oeuf', 1); n = `Quiche, ${et([P?.[1], ...nl.slice(0, 2), Y?.[1]].filter(Boolean))}`; if (y === 'vg') y = 'oe'; st.push(P ? P[4] + '.' : '', leg, `Étale la pâte dans un moule et ajoute la garniture.`, `Bats les œufs avec ${X ? X[2].replace(', hors du feu', '') : 'un peu de lait'}, verse dessus${Y ? ' avec le fromage' : ''} et enfourne 35 minutes à 180 °C.`, froid); t = 55; g = true; po = .7; }
+  if (tpl === 'cha') { add('oeuf', 2); add('cumin', .5); n = `Chakchouka, ${et([...nl, Y?.[1]].filter(Boolean))}`; y = 'oe'; st.push(fec, leg, `Ajoute ${X[2]}, une pincée de sucre et le cumin, et laisse mijoter 10 minutes.`, "Creuse deux trous, casse les œufs dedans, couvre et cuis 5 à 6 minutes, jusqu'à ce que le blanc soit pris.", `${Y ? 'Ajoute le fromage et sers' : 'Sers'}${F ? ' avec ' + (F[2].replace(' en morceaux', '') || 'le pain') : ''}.`); t = Math.max(tl + 18, F?.[3] || 0); g = false; po = 1.4; }
+  if (tpl === 'gal') { add('oeuf', 1.5); add('farine', 20); n = `Galettes de légumes, ${et([...nl, Y?.[1]].filter(Boolean))}`; y = 'oe'; st.length = 0; st.push(`Cuis ou râpe ${et(cuit.map(leL))}, puis presse bien pour retirer l'eau.`, `Mélange avec les œufs battus, la farine${Y ? ', le fromage' : ''} et l'oignon haché.`, 'Forme des galettes et dore-les 4 à 5 minutes par face dans l\'huile.', fec, froid); t = Math.max(30, F?.[3] || 0); g = true; po = 1; }
+  if (tpl === 'fla') { add('oeuf', 2); add('lait', 100); n = `Flan de légumes, ${et([...nl, Y?.[1]].filter(Boolean))}`; y = 'oe'; st.push(leg, `Bats les œufs avec le lait${Y ? ' et le fromage' : ''}, et mélange avec les légumes.`, 'Verse dans un plat huilé et enfourne 30 minutes à 180 °C, jusqu\'à ce que ce soit pris.', fec, froid); t = tl + 40; g = true; po = .9; }
   if (tpl === 'piz') { add('pizza', .5); n = `Pizza${nl.length ? ' et ' + et(nl) : ''}`; st.push('Cuis la pizza selon le paquet.', froid || leg); t = 20; g = false; po = .25; }
   if (tpl === 'rav') { add('raviole', .5); n = `Ravioles, ${et([...nl, X?.[1]].filter(Boolean))}`; st.push('Cuis les ravioles selon le paquet.', leg, froid, X ? `Ajoute ${X[2]}.` : ''); t = 15; g = false; po = .8; }
   if (!n) return undefined; if (!L.length || L.join() === 'mais' || L.join() === 'radis') po *= .3; if (!F && !['wra', 'qui', 'piz', 'rav', 'riz'].includes(tpl)) po *= .5;
@@ -210,14 +217,17 @@ function compose(id) {
 function plats(st, avecK) {
   const Q = quantites(st), P = S.set.pers, a = (k, q) => { const s = Q[ck(k)]; return s === null || (s?.[CAT[k].u] || 0) >= q * P * .6 - .01; }, la = (T, f = x => x[0]) => Object.keys(T).filter(k => CAT[k] && a(k, f(T[k])) && permisK(k));
   const pr = la(PRO), fe = la(FEC), le = Object.keys(LEG).filter(k => a(k, QL[k] ?? 80) && permisK(k)), sa = la(SAU), fr = la(FRO), out = new Set();
-  const val = k => (st[ck(k)]?.vite ? 3 : 0) + (k === avecK ? 9 : 0) + Math.random() * 2, tri = L => L.map(k => [val(k), k]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
+  const val = k => (st[ck(k)]?.vite ? 3 : 0) + (k === avecK ? 9 : 0) + alea() * 2, tri = L => L.map(k => [val(k), k]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
   const lots = (u, m = 2, bannis = []) => { const L = tri(le.filter(k => LEG[k][2].includes(u) && !bannis.includes(k))).slice(0, 6), o = []; for (let i = 0; i < L.length; i++) { o.push([L[i]]); if (m > 1) for (let j = i + 1; j < L.length; j++) if (!(/^chou/.test(L[i]) && /^chou/.test(L[j])) && !(/^tomate/.test(L[i]) && /^tomate/.test(L[j]))) o.push([L[i], L[j]]); } return o.length ? o : [[]]; };
-  const un = L => L.length ? pick(L) : '', add = (t, p, f, l, s, y) => out.add(['c', t, p || '', f || '', [...l].sort().join('+'), s || '', y || ''].join('~')), us = c => pr.filter(p => PRO[p][5].includes(c)), pains = fe.filter(k => !FEC[k][2]), chauds = fe.filter(k => FEC[k][2]), pa = chauds.filter(k => ['pates', 'nouille', 'gnocchi'].includes(k)), pr2 = L => tri(L);
+  const un = L => L.length ? L[Math.floor(alea() * L.length)] : '', add = (t, p, f, l, s, y) => out.add(['c', t, p || '', f || '', [...l].sort().join('+'), s || '', y || ''].join('~')), us = c => pr.filter(p => PRO[p][5].includes(c)), pains = fe.filter(k => !FEC[k][2]), chauds = fe.filter(k => FEC[k][2]), pa = chauds.filter(k => ['pates', 'nouille', 'gnocchi'].includes(k)), pr2 = L => tri(L);
   const vert = lots('f', 1, ['champi', 'poivron', 'haricotv', 'epinard', 'mais', 'avocat', 'chourouge', 'choublanc']), chaud = lots('c'), cruSal = lots('f'), viteL = L => [...melange([...L]).slice(0, 5), []], chaudS = lots('c', 2, ['mais', 'champi']);
-  for (const p of us('p')) for (const f of chauds.length ? chauds : ['']) for (const l of viteL(chaud)) if (!(p === 'oeuf' && f === 'nouille')) add('poe', p, f, l, PRO[p][2] !== 'oe' && Math.random() < .4 ? un(sa.filter(s => ['creme'].includes(s))) : '');
+  for (const p of us('p')) for (const f of chauds.length ? chauds : ['']) for (const l of viteL(chaud)) if (!(p === 'oeuf' && f === 'nouille')) add('poe', p, f, l, PRO[p][2] !== 'oe' && alea() < .4 ? un(sa.filter(s => ['creme'].includes(s))) : '');
   for (const f of pa) { for (const p of us('a')) for (const l of viteL(chaud)) add('pat', p, f, l, un(sa.filter(s => ['tomateb', 'passata', 'creme'].includes(s))), /^p/.test(PRO[p][2]) ? '' : un(fr.filter(y => ['emmental', 'comte', 'parmesan', 'mozza'].includes(y)))); for (const y of fr) for (const l of viteL(chaud).slice(0, 3)) add('pat', '', f, l, un(sa.filter(s => ['tomateb', 'passata', 'creme'].includes(s))), y); }
   if (a('oeuf', 1) && permisK('oeuf')) { for (const f of fe.filter(k => /^riz/.test(k))) for (const p of us('r')) for (const l of viteL(chaud).slice(0, 4)) add('riz', p, f, l);
     if (a('oeuf', 2)) for (const l of viteL(chaud)) for (const p of ['', ...us('o')]) add('ome', p, un(pains.length ? pains : chauds.filter(k => k === 'patate')), l, '', un(fr.filter(y => y !== 'feta')));
+    if (a('oeuf', 2)) { for (const s of sa.filter(s => ['tomateb', 'passata'].includes(s))) for (const l of viteL(chaudS)) if (l.length) add('cha', '', un(fe.filter(k => ['riz', 'semoule', 'boulgour', 'quinoa', ...pains].includes(k))), l, s, un(fr.filter(y => ['comte', 'emmental', 'feta', 'mozza'].includes(y))));
+      if (a('lait', 100)) for (const l of viteL(chaudS).slice(0, 3)) if (l.length) add('fla', '', un([...pains, ...chauds.filter(k => /^riz|semoule|boulgour/.test(k))]), l, '', un(fr)); }
+    for (const l of viteL(lots('c', 2, ['mais', 'champi', 'tomate', 'tomatec', 'poivron', 'petitspois', 'haricotv', 'aubergine', 'legumess', 'endive'])).slice(0, 4)) if (l.length) add('gal', '', un(chauds.filter(k => ['riz', 'quinoa', 'boulgour', 'semoule'].includes(k))), l, '', un(fr));
     if (st.pateb) for (const p of ['', ...us('q')]) for (const l of viteL(chaud).slice(0, 3)) add('qui', p, '', l, un(sa.filter(s => s === 'creme')), un(fr)); }
   for (const p of us('s')) for (const l of viteL(cruSal)) if (l.length) add('sal', p, un(fe.filter(k => !['frite', 'nouille', 'gnocchi', 'rizrond'].includes(k))), l, '', p !== 'oeuf' && /^p/.test(PRO[p][2]) ? '' : un(fr.filter(y => ['feta', 'mozza', 'comte', 'bleu'].includes(y))));
   for (const l of viteL(chaudS)) if (l.length) { if (pains.length || fe.includes('patate')) add('sou', un(pr.filter(p => p === 'lentillec')), pains.length ? un(pains) : 'patate', l, un(sa.filter(s => s === 'creme')), pains.length ? un(fr.filter(y => y !== 'feta')) : ''); for (const y of fr.filter(y => ['emmental', 'comte', 'raclette', 'parmesan', 'mozza'].includes(y)).slice(0, 2)) if (sa.includes('creme') || a('lait', 50)) for (const p of ['', ...us('g')]) add('gra', p, un(fe.filter(k => ['patate', 'pates'].includes(k))), l, un(sa.filter(s => s === 'creme')), y); }
@@ -235,7 +245,9 @@ const permisK = k => ![...S.set.ex].some(x => CAT[k].f.includes(x)) && !S.set.no
 const EQ = { epinards: 'epinard', haricotvs: 'haricotv', banane: 'fruits', clementine: 'fruits', poire: 'fruits', kiwi: 'fruits', orange: 'fruits' }, ck = k => EQ[k] || k;
 const ALIAS = {};
 for (const l of `champi:champignon,champignon de paris|poulet:poulet,blanc de poulet,filet de poulet,escalope de poulet,haut de cuisse|dinde:dinde,escalope,filet de dinde|colin:colin,lieu,lieu noir,filet de lieu,filet de colin,merlu|cabillaud:cabillaud,filet de cabillaud|saumon:saumon,filet de saumon|boeufhache:boeuf hache,viande hachee|jambon:jambon|crevette:crevette|herbes:persil,coriandre,ciboulette|mache:mache,roquette|epinard:epinard,epinard frai|tomateb:tomate concassee,conserve de tomate,tomate en boite,tomate pelee|sardine:sardine|thon:thon|creme:creme,creme fraiche,creme liquide|riz:riz|pates:pate,spaghetti,tagliatelle,penne,coquillette|paincomplet:pain|butternut:butternut,courge,potiron,potimarron|patate:patate,pomme de terre|boulgour:boulgour|petitspois:petit poi|yaourt:yaourt|saladev:salade,laitue,batavia|steak:steak,steak hache|emmental:gruyere,emmental,fromage rape|nouille:nouille|lentillev:lentille|poivron:poivron rouge,poivron vert,poivron jaune|endive:endive|noix:noix,cajou|choublanc:chou|haricotb:haricot blanc|haricotr:haricot rouge|comte:comte|feta:feta|citron:citron|oignon:oignon jaune|semoule:semoule,couscou|passata:puree de tomate,coulis de tomate|celeri:celeri|laitcoco:lait de coco|olivev:olive|choucroute:choucroute`.split('|')) { const [k, v] = l.split(':'); for (const x of v.split(',')) ALIAS[norm(x)] = k; }
-const connu = n => CATN[norm(n)] || CAT[ALIAS[norm(n)]];
+const QUALIF = new Set('blanc blanche vert verte jaune rouge orange violet violette bio frai fraiche gro grosse petit petite entier entiere nouveau nouvelle surgele surgelee'.split(' '));
+const simple = n => norm(n).split(' ').filter(m => !QUALIF.has(m)).join(' ');
+const connu = n => CATN[norm(n)] || CAT[ALIAS[norm(n)]] || CATN[simple(n)] || CAT[ALIAS[simple(n)]];
 const LENT = new Set(['patate', 'patatedouce', 'oignon', 'oignonr', 'echalote', 'butternut', 'carotte', 'citron', 'choublanc', 'chourouge', 'pomme', 'betterave', 'fruits', 'clementine', 'orange', 'kiwi', 'gingembre']);
 const COURT = new Set(['champi', 'mache', 'epinard', 'herbes', 'brocoli', 'avocat', 'fraise']);
 const DUREE = { po: 2, bo: 3, fl: 7, fr: 10, pa: 4 };
@@ -376,7 +388,7 @@ function remplir(fixe) {
   const neuf = {}; for (const s of best) if (s.g[0] === 'n' && !fixe.some(f => f.j === s.j && f.m === s.m && f.r)) s.g = neuf[s.g] ||= 'g' + uid();
   return best;
 }
-const melange = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+const melange = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 /* Vider le frigo : chaque jour, le meilleur plat faisable avec ce qui reste vraiment */
 function viderFrigo(fixe) {
   const st = stock(), P = S.set.pers, pub = all().filter(permis), pool = [...pub, ...plats(st).filter(permis)]; if (!pool.length || !fixe.some(s => !s.r && !s.vide)) return fixe;
@@ -413,11 +425,11 @@ function planifier(refaire, tous) {
   const fin = sl.reduce((a, s) => s.j > a ? s.j : a, ''), prolonge = !fin || jours(today(), fin) < 2 || refaire;
   const cr = creneaux().map(c => {
     const o = sl.find(s => s.j === c.j && s.m === c.m); if (!o) return c;
-    const g = o.r ? groupe(o.g) : [], garde = o.vide || o.f || (o.r && REC(o.r) && (!refaire || (o.v && !tous) || g.some(x => x.f) || (refaire !== 'tout' && (fr ? !etats.get(o.g)?.manque.length : etats.get(o.g)?.part >= .7))));
+    const g = o.r ? groupe(o.g) : [], garde = o.vide || o.f || (o.r && REC(o.r) && permis(REC(o.r)) && (!refaire || refaire === 'jours' || g.some(x => x.k) || (o.v && !tous) || g.some(x => x.f) || (refaire !== 'tout' && (fr ? !etats.get(o.g)?.manque.length : etats.get(o.g)?.part >= .7))));
     return garde ? { ...o } : c;
   });
   const cible = prolonge ? cr : cr.filter(c => c.r || c.vide || sl.some(s => s.j === c.j && s.m === c.m));
-  S.plan = touch({ u: S.plan.u, sl: [...passe, ...remplir(cible)] });
+  S.plan = touch({ ...S.plan, sl: [...passe, ...remplir(cible)] });
 }
 let pret = false;
 /* À chaque ouverture : les repas passés sont considérés comme mangés, puis les prochains jours se remplissent */
@@ -431,6 +443,7 @@ function auto() {
   }
   if (change) touch(S.plan);
   const fin = sl.reduce((a, s) => s.j > a ? s.j : a, ''); if (!fin || jours(today(), fin) < 2) planifier(false);
+  for (const x of Object.values(S.fri)) if (!x.del && !CAT[x.k]) { const c = connu(x.n); if (!c) continue; if (c.u !== x.un) { x.q = x.q == null ? null : c.u === 'g' && x.un === 'p' && c.w ? x.q * c.w : paquet(c.k, c.u); } Object.assign(x, { k: c.k, n: c.n, un: c.u, r: c.r }); touch(x); change = true; }
   for (const x of Object.values(S.man)) if (!x.del && x.ok && x.t !== today()) { x.del = 1; touch(x); change = true; }
   if ((S.set.v || 0) < 5) { S.set = touch({ ...S.set, v: 5 }); planifier('tout', true); }
   if (canon(S.plan) !== av || change) save();
@@ -438,21 +451,23 @@ function auto() {
 const minis = L => [...new Set(L.map(i => image(i.k, i.r)))].slice(0, 6).join(' ');
 function drawMenu() {
   const v = $('#v-repas'), sl = S.plan.sl, idx = s => sl.indexOf(s), F = sl.filter(s => s.j >= today()), mode = S.set.mode;
-  let h = `<h1>Repas</h1><div class="seg" role="group" aria-label="Comment prévoir les repas"><button data-a="mode" data-m="courses" aria-pressed="${mode === 'courses'}">🛒 Je peux acheter</button><button data-a="mode" data-m="frigo" aria-pressed="${mode === 'frigo'}">🧊 Je vide le frigo</button></div>`;
+  let h = `<div class="top"><h1>Repas</h1><button class="btn s" data-a="nouvelles">Nouvelles idées</button></div><div class="seg" role="group" aria-label="Comment prévoir les repas"><button data-a="mode" data-m="courses" aria-pressed="${mode === 'courses'}">🛒 Je peux acheter</button><button data-a="mode" data-m="frigo" aria-pressed="${mode === 'frigo'}">🧊 Je vide le frigo</button></div>`;
   if (!F.length) { v.innerHTML = h + `<p class="mut" style="margin-top:20px">${pret ? "Aucun repas à prévoir. Choisis tes jours dans les réglages." : 'Préparation de tes repas…'}</p>`; return; }
   const etats = simule(F);
   const prets = F.filter(s => s.r && (s.f || !etats.get(s.g)?.manque.length)).length, tot = F.filter(s => s.r).length;
   h += `<p class="phrase">${prets === tot ? 'Tu as tout pour tes prochains repas.' : prets ? mode === 'frigo' ? `Ton frigo couvre ${prets} repas sur ${tot}.` : `${prets} repas sur ${tot} prêts avec ce que tu as.` : 'Il te manque des ingrédients pour ces repas.'}${prets < tot ? ' <button class="lien" data-t="liste">Voir les courses</button>' : ''}</p>`;
   const hier = sl.filter(s => s.j < today() && s.a && s.r && !s.vu && jours(s.j, today()) <= 2).pop();
   if (hier) h += `<div class="note"><p><b>${esc(REC(hier.r)?.n)}</b> : j'ai retiré les ingrédients du frigo.</p><div class="row"><button class="btn s" data-a="vu" data-i="${idx(hier)}">C'est bon</button><button class="btn t" data-a="pasmange" data-i="${idx(hier)}">Je ne l'ai pas mangé</button></div></div>`;
+  if (S.plan.maj && F.some(s => s.r && !s.f && !s.k && etats.get(s.g)?.manque.length)) h += `<div class="note"><p>Ton frigo a changé. Veux-tu revoir les repas auxquels il manque des ingrédients ?</p><div class="row"><button class="btn" data-a="adapter">Adapter</button><button class="btn s" data-a="garder">Garder mes repas</button></div></div>`;
+  const ep = (s, i) => `<button class="ep" data-a="epingle" data-i="${i}" aria-pressed="${!!s.k}" aria-label="Garder ce repas">📌</button>`;
   let prem = true;
   for (const s of F) {
     const i = idx(s), r = s.r && REC(s.r), D = day(s.j), deux = F.filter(x => x.j === s.j).length > 1, qd = (s.j === today() ? (s.m === 'midi' ? 'Ce midi' : 'Ce soir') : s.j === iso(day(today(), 1)) ? 'Demain' : D.toLocaleDateString('fr-FR', { weekday: 'long' })) + (deux && s.j !== today() ? ' ' + s.m : '');
     if (!r) { h += `<div class="carte vide"><div class="qd">${qd}</div><button class="lien" data-a="remplir" data-i="${i}">Rien de prévu, ajouter un repas</button></div>`; continue; }
     const e = etats.get(s.g), g = groupe(s.g), reste = g[0] !== s && jours(g[0].j, s.j) > 0, ing = base(r);
     const etat_ = s.f ? (reste ? '<span class="tag ok">reste à réchauffer</span>' : '<span class="tag ok">cuisiné</span>') : reste ? '<span class="tag">reste du même plat</span>' : e.manque.length ? `<span class="tag ko">à acheter ${minis(e.manque)}</span>` : '<span class="tag ok">tu as tout</span>';
-    if (prem && !s.f) h += `<div class="carte une"><button class="corps" data-a="repas" data-i="${i}"><span class="qd">${qd}</span><span class="gros" aria-hidden="true">${minis(ing.slice(0, 5))}</span><strong>${esc(r.n)}</strong><span class="li"><span class="mut">${reste ? '10 min' : duree(r.t)}</span>${etat_}</span></button><div class="row"><button class="btn" data-a="repas" data-i="${i}">Voir la recette</button><button class="btn s" data-a="autre" data-i="${i}">Autre idée</button></div></div>`;
-    else h += `<div class="carte"><button class="corps" data-a="repas" data-i="${i}">${plate(r.y)}<span><span class="qd">${qd}</span><strong>${esc(r.n)}</strong><span class="li">${reste || s.f ? '' : `<span class="mut">${duree(r.t)}</span>`}${etat_}</span></span></button>${s.f || reste ? '' : `<button class="tour" data-a="autre" data-i="${i}" aria-label="Autre idée pour ${qd}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.300 6M20 5v6h-6"/></svg></button>`}</div>`;
+    if (prem && !s.f) h += `<div class="carte une"><button class="corps" data-a="repas" data-i="${i}"><span class="qd">${qd}</span><span class="gros" aria-hidden="true">${minis(ing.slice(0, 5))}</span><strong>${esc(r.n)}</strong><span class="li"><span class="mut">${reste ? '10 min' : duree(r.t)}</span>${etat_}</span></button><div class="row"><button class="btn" data-a="repas" data-i="${i}">Recette</button><button class="btn s" data-a="autre" data-i="${i}">Autre idée</button>${ep(s, i)}</div></div>`;
+    else h += `<div class="carte"><button class="corps" data-a="repas" data-i="${i}">${plate(r.y)}<span><span class="qd">${qd}</span><strong>${esc(r.n)}</strong><span class="li">${reste || s.f ? '' : `<span class="mut">${duree(r.t)}</span>`}${etat_}</span></span></button>${s.f || reste ? '' : `<span class="act">${ep(s, i)}<button class="tour" data-a="autre" data-i="${i}" aria-label="Autre idée pour ${qd}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.300 6M20 5v6h-6"/></svg></button></span>`}</div>`;
     if (!s.f) prem = false;
   }
   const b = bilan(F), cib = b.n >= 5 ? 2 : 1, ex = S.set.ex, fois = n => n < cib ? `${n} sur ${cib}` : `${n} fois`, li = (c, t, val, ko) => `<li class="${ko ? 'ko' : ''}"><i class="dot" style="background:var(${c})"></i>${t}<b>${val}</b></li>`;
@@ -493,10 +508,10 @@ function ficheStock(id) {
 /* Idées faisables maintenant, avec un aliment précis si demandé */
 let voirK = null, nIdees = 8;
 function idees(k = voirK) {
-  voirK = k; const st = stock(), L = [...all(), ...plats(st, k)].filter(permis).filter(x => !k || base(x).some(i => ck(i.k) === ck(k))).map(x => { const d = dispo(x, st); return { x, d, sc: -d.manque.length * 4 + d.soon * 1.5 + (x.compo ? x.p : 1.6) + (S.fav[x.id]?.v === 1 ? 1 : 0) }; }).filter(o => o.d.manque.length <= 1 && o.d.ai.length).sort((a, b) => b.sc - a.sc), V = [], n = {};
+  voirK = k; semer(today() + (get('mescourses.graine') || 0) + (k || '') + groupes().map(g => g.k).sort().join()); const st = stock(), L = [...all(), ...plats(st, k)].filter(permis).filter(x => !k || base(x).some(i => ck(i.k) === ck(k))).map(x => { const d = dispo(x, st); return { x, d, sc: -d.manque.length * 4 + d.soon * 1.5 + (x.compo ? x.p : 1.6) + (S.fav[x.id]?.v === 1 ? 1 : 0) }; }).filter(o => o.d.manque.length <= 1 && o.d.ai.length).sort((a, b) => b.sc - a.sc), V = [], n = {};
   for (const o of L) { const c = o.x.compo ? o.x.tpl + o.x.pr : o.x.id, t = o.x.compo ? 't' + o.x.tpl : o.x.id; if ((n[c] || 0) >= (k ? 2 : 1) || (n[t] || 0) >= 1 + Math.floor(nIdees / 7)) continue; n[c] = (n[c] || 0) + 1; n[t] = (n[t] || 0) + 1; V.push(o); }
-  const pr = V.filter(o => !o.d.manque.length), un = V.filter(o => o.d.manque.length), li = o => `<button class="meal" data-a="voir" data-r="${esc(o.x.id)}">${plate(o.x.y)}<div><b>${esc(o.x.n)}</b><span>${duree(o.x.t)}${o.d.manque.length ? `, il manque ${image(o.d.manque[0].k, o.d.manque[0].r)} ${esc(court(o.d.manque[0].n).toLowerCase())}` : o.d.subs.size ? ', avec un remplacement' : ''}</span></div></button>`;
-  sheet(`<h2>${k ? `Idées avec : ${image(k, CAT[k]?.r)} ${esc(court(CAT[k]?.n || k).toLowerCase())}` : 'Que faire avec ce que tu as ?'}</h2>${pr.length ? `<h3>Rien à acheter</h3><div class="rl">${pr.slice(0, nIdees).map(li).join('')}</div>${pr.length > nIdees ? '<button class="btn t" style="padding:0" data-a="plusidees">Voir plus</button>' : ''}` : '<p class="mut" style="margin-top:12px">Aucun plat complet avec ton stock pour le moment. Ajoute par exemple un féculent, un légume et des œufs.</p>'}${un.length ? `<h3>Un seul article à acheter</h3><div class="rl">${un.slice(0, 5).map(li).join('')}</div>` : ''}`);
+  alea = Math.random; const pr = V.filter(o => !o.d.manque.length), un = V.filter(o => o.d.manque.length), li = o => `<button class="meal" data-a="voir" data-r="${esc(o.x.id)}">${plate(o.x.y)}<div><b>${esc(o.x.n)}</b><span>${duree(o.x.t)}${o.d.manque.length ? `, il manque ${image(o.d.manque[0].k, o.d.manque[0].r)} ${esc(court(o.d.manque[0].n).toLowerCase())}` : o.d.subs.size ? ', avec un remplacement' : ''}</span></div></button>`;
+  sheet(`<h2>${k ? `Idées avec : ${image(k, CAT[k]?.r)} ${esc(court(CAT[k]?.n || k).toLowerCase())}` : 'Que faire avec ce que tu as ?'}</h2>${pr.length ? `<h3>Rien à acheter</h3><div class="rl">${pr.slice(0, nIdees).map(li).join('')}</div>${pr.length > nIdees ? '<button class="btn t" style="padding:0" data-a="plusidees">Voir plus</button>' : ''}<button class="btn s w" style="margin-top:12px" data-a="autresidees">Autres idées</button>` : '<p class="mut" style="margin-top:12px">Aucun plat complet avec ton stock pour le moment. Ajoute par exemple un féculent, un légume et des œufs.</p>'}${un.length ? `<h3>Un seul article à acheter</h3><div class="rl">${un.slice(0, 5).map(li).join('')}</div>` : ''}`);
 }
 const gcour = () => { const id = $('#fst').dataset.id; return groupes().find(g => g.ids.includes(id)); };
 function fixeQ(g, q) { g.ids.forEach((i, n) => { const e = S.fri[i]; if (n) e.del = 1; else { e.q = q; if (q <= 0) e.del = 1; } touch(e); }); }
@@ -506,15 +521,15 @@ const SECT = [['fr', 'Frais'], ['fl', 'Fruits et légumes'], ['bo', 'Viande'], [
 function choisir() {
   ajout = false;
   sheet(`<h2>Qu'est-ce que tu as ?</h2><p class="mut" style="margin:6px 0 14px">Touche une image pour l'ajouter, encore pour en mettre plus.</p><form id="fch"><input type="search" id="ich2" placeholder="Chercher, ou écrire « 3 œufs »" aria-label="Chercher un aliment" autocomplete="off" enterkeyhint="done"></form><div id="lch2"></div><div class="colle"><button class="btn w" data-a="fermer">Terminé</button></div>`);
-  onClose = () => { if (ajout) { const av = canon(S.plan.sl); planifier(true); save(); if (canon(S.plan.sl) !== av) toast('Tes repas ont été adaptés à ton frigo'); } };
+  onClose = () => { if (ajout) { S.plan = touch({ ...S.plan, maj: 1 }); save(); } };
   $('#ich2').oninput = grille; $('#fch').onsubmit = e => { e.preventDefault(); ecrit(); }; grille();
 }
 function grille() {
   const w = norm($('#ich2').value.replace(/^[\d.,]+\s*(kg|g|ml|cl|l)?\s*(de |d'|d’)?/i, '')), G = {}; for (const g of groupes()) if (!g.z || CAT[g.k]?.r === 'su') G[g.k] = g;
   let h = '', n = 0;
   for (const [r, t] of SECT) {
-    const L = Object.values(CAT).filter(c => c.r === r && c.k !== 'fruits' && !c.f.includes('P') && (!w || norm(c.n).includes(w) || ALIAS[w] === c.k)).sort((a, b) => a.n.localeCompare(b.n, 'fr')); if (!L.length) continue; n += L.length;
-    h += `<h3>${t}</h3><div class="gr">${L.map(c => `<button class="tu ${G[c.k] ? 'la' : ''}" data-a="prendre" data-k="${c.k}"><span class="e" aria-hidden="true">${image(c.k, c.r)}</span><span class="nom">${esc(court(c.n))}</span><span class="q">${G[c.k] ? G[c.k].flou ? 'oui' : qte(G[c.k].q, c.u, 0) : ''}</span></button>`).join('')}</div>`;
+    const L = Object.values(CAT).filter(c => c.r === r && c.k !== 'fruits' && !c.f.includes('P') && (!w || norm(c.n).includes(w) || w.split(' ').every(m => norm(c.n).includes(m)) || connu(w)?.k === c.k)).sort((a, b) => a.n.localeCompare(b.n, 'fr')); if (!L.length) continue; n += L.length;
+    h += `<h3>${t}</h3><div class="gr">${L.map(c => `<div class="tw"><button class="tu ${G[c.k] ? 'la' : ''}" data-a="prendre" data-k="${c.k}"><span class="e" aria-hidden="true">${image(c.k, c.r)}</span><span class="nom">${esc(court(c.n))}</span><span class="q">${G[c.k] ? G[c.k].flou ? 'oui' : qte(G[c.k].q, c.u, 0) : ''}</span></button>${G[c.k] ? `<button class="x moins" data-a="enlever" data-k="${c.k}" aria-label="En enlever">−</button>` : ''}</div>`).join('')}</div>`;
   }
   $('#lch2').innerHTML = (w && ($('#ich2').value.match(/^\d/) || !n) ? `<button class="btn s w" style="margin-top:12px" data-a="ecrit">Ajouter « ${esc($('#ich2').value.trim())} »</button>` : '') + h;
 }
@@ -565,7 +580,7 @@ function ajouter(t) {
 /* ---------- Recettes : écran ---------- */
 const ligneR = (r, a) => `<button class="meal" data-a="${a}" data-r="${esc(r.id)}">${plate(r.y)}<div><b>${esc(r.n)}</b><span>${TYPES[r.y][0]}, ${duree(r.t)}${S.fav[r.id]?.v === 1 ? ', favori' : S.fav[r.id]?.v === -1 ? ', jamais proposée' : ''}</span></div></button>`;
 function filtre(q, y) {
-  const w = norm(q); return all().filter(r => (!y || (y === 'fav' ? S.fav[r.id]?.v === 1 : r.y === y || (y === 'pg' && r.y === 'pm'))) && (!w || (norm(r.n) + ' ' + r.ing.map(i => norm(ingOf(i).n)).join(' ')).includes(w))).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+  const w = norm(q); return [...all(), ...Object.keys(S.fav).filter(i => i.startsWith('c~') && S.fav[i].v === 1).map(REC).filter(Boolean)].filter(r => (!y || (y === 'fav' ? S.fav[r.id]?.v === 1 : r.y === y || (y === 'pg' && r.y === 'pm'))) && (!w || (norm(r.n) + ' ' + r.ing.map(i => norm(ingOf(i).n)).join(' ')).includes(w))).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
 }
 function drawRec() {
   const F = [['', 'Toutes'], ['fav', 'Favoris'], ['ls', 'Légumes secs'], ['pg', 'Poisson'], ['vo', 'Volaille'], ['vr', 'Viande'], ['oe', 'Œufs'], ['vg', 'Végétarien']];
@@ -604,8 +619,8 @@ function changer(i) {
   const f = () => $('#lch').innerHTML = filtre($('#ich').value, '').map(r => ligneR(r, 'poser')).join(''); $('#ich').oninput = f; f();
 }
 function majPlan(f) { const sl = S.plan.sl.map(s => ({ ...s })); f(sl); S.plan = touch({ ...S.plan, sl }); save(); }
-const placer = (sl, i, id) => { const s = sl[i], g = s.r ? s.g : (s.g = 'g' + uid()); s.r = s.r || id; s.vide = 0; sl.forEach(x => { if (x.g === g && x.r && !x.f) { x.r = id; x.v = 1; } }); };
-function poser(id) { const i = cible; majPlan(sl => placer(sl, i, id)); fermer(); toast('Repas et courses mis à jour'); }
+const placer = (sl, i, id, k = 0) => { const s = sl[i], g = s.r ? s.g : (s.g = 'g' + uid()); s.r = s.r || id; s.vide = 0; sl.forEach(x => { if (x.g === g && x.r && !x.f) { x.r = id; x.v = 1; x.k = k; } }); };
+function poser(id) { const i = cible; majPlan(sl => placer(sl, i, id, 1)); fermer(); toast('Repas et courses mis à jour'); }
 function reglages() {
   const s = S.set, J = [1, 2, 3, 4, 5, 6, 0], sw = (k, t, d) => `<button class="sw" role="switch" aria-checked="${!!s[k]}" data-a="sw" data-k="${k}"><span>${t}<br><span class="mut sm">${d}</span></span><i></i></button>`;
   const y = D.open && $('#rgl') ? D.scrollTop : 0;
@@ -615,10 +630,10 @@ function reglages() {
   <h3>Temps de cuisine en semaine</h3><div class="chips">${[20, 30, 45, 999].map(t => `<button class="chip" data-a="vite" data-n="${t}" aria-pressed="${s.vite === t}">${t === 999 ? 'Peu importe' : t + ' min au plus'}</button>`).join('')}</div>
   <h3>Je ne mange pas</h3><div class="chips">${Object.entries(EXCL).map(([k, n]) => `<button class="chip" data-a="ex" data-k="${k}" aria-pressed="${s.ex.includes(k)}">${n}</button>`).join('')}</div>
   <label class="fld"><span>Autres ingrédients à éviter</span><input type="text" id="inon" value="${esc(s.non)}" placeholder="Brocoli, coriandre"></label><p class="mut sm" style="margin-top:6px">En cas d'allergie, vérifie toujours les étiquettes : l'app ne connaît pas la composition des produits.</p>
-  <p class="mut sm" style="margin-top:12px">Tes repas et tes courses s'adaptent tout de suite.</p>
+  <p class="mut sm" style="margin-top:12px">Tes repas déjà prévus ne changent pas, sauf ceux que tu ne manges plus. Pour tout refaire, touche « Nouvelles idées » dans Repas.</p>
   <h3>Ordre des rayons</h3><p class="mut sm">Range-les dans l'ordre de ton magasin.</p>${s.ray.map((r, i) => `<div class="sw"><span>${RAY[r][0]}</span><span class="step"><button data-a="ray" data-i="${i}" data-n="-1" ${i ? '' : 'disabled style="opacity:.3"'} aria-label="Monter ${RAY[r][0]}">↑</button><button data-a="ray" data-i="${i}" data-n="1" ${i < s.ray.length - 1 ? '' : 'disabled style="opacity:.3"'} aria-label="Descendre ${RAY[r][0]}">↓</button></span></div>`).join('')}
   ${Object.values(S.bas).some(b => !b.del) ? `<h3>Toujours en avoir</h3><div class="chips">${Object.values(S.bas).filter(b => !b.del).map(b => `<button class="chip" data-a="plusbas" data-k="${esc(b.k)}">${image(b.k, b.r)} ${esc(court(b.n))} ×</button>`).join('')}</div>` : ''}<h3>Compte</h3>${CLOUD ? sess ? '<button class="btn s" data-a="sortir">Se déconnecter</button>' : '<button class="btn s" data-a="entrer">Se connecter pour synchroniser</button>' : '<p class="mut">Synchronisation non configurée.</p>'}</div>`);
-  D.scrollTop = y; $('#inon').onchange = e => { S.set = touch({ ...S.set, non: e.target.value }); planifier('tout'); save(); };
+  D.scrollTop = y; $('#inon').onchange = e => { S.set = touch({ ...S.set, non: e.target.value }); planifier('jours'); save(); };
 }
 const setS = (o, re) => { S.set = touch({ ...S.set, ...o }); if (re) planifier(re); save(); reglages(); };
 const UN = { g: 'g', kg: 'g', ml: 'ml', cl: 'ml', l: 'ml', cas: 'c. à s.', cs: 'c. à s.', cac: 'c. à c.', cc: 'c. à c.', boite: 'boîte', tranche: 'tranche', gousse: 'gousse', botte: 'botte' }, MU = { kg: 1000, cl: 10, l: 1000 };
@@ -650,7 +665,20 @@ function editeur(id) {
 const A = {
   fermer, reglages, reperes: () => sheet(`<h2>Les repères utilisés</h2><p style="margin:10px 0">Chaque plat suit la même assiette : une moitié de légumes, un quart de féculents, un quart de protéines. La couleur du quart en haut à droite indique la protéine.</p><ul class="ing">${Object.entries(TYPES).map(([k, v]) => `<li><span style="display:flex;align-items:center;gap:10px"><i class="dot" style="background:var(${PC[k]})"></i>${v[0]}</span></li>`).join('')}</ul><h3>Sur une semaine</h3><ul><li>Poisson 2 fois, dont un poisson gras</li><li>Légumes secs au moins 2 fois</li><li>Viande hors volaille : 500 g au plus</li><li>Féculents complets chaque jour</li></ul><p class="mut sm" style="margin-top:14px">Source : recommandations de Santé publique France pour les adultes. L'app ne compte que les repas prévus ici. En cas de régime médical, suis l'avis de ton médecin.</p>`),
   etat: () => ['exp'].includes(etat) ? porte() : etat === 'sql' ? sheet('<h2>Une étape manque</h2><p style="margin-top:10px">Dans Supabase, ouvre SQL Editor, colle le contenu de supabase.sql et lance-le. Ta liste est gardée sur cet appareil en attendant.</p>') : sync(),
-  mode: e => { if (S.set.mode === e.dataset.m) return; avec(e.dataset.m === 'frigo' ? 'Repas refaits avec ce que tu as' : 'Repas refaits, courses comprises', () => { S.set = touch({ ...S.set, mode: e.dataset.m }); refus = new Set(); planifier('tout', true); }); },
+  mode: e => {
+    const m = e.dataset.m, de = S.set.mode; if (de === m) return;
+    avec(m === 'frigo' ? 'Repas avec ce que tu as' : 'Repas courses comprises', () => {
+      const alts = { ...S.plan.alts, [de]: S.plan.sl.filter(futur) }, garde = alts[m]?.filter(s => s.j >= today()) || []; delete alts[m];
+      S.set = touch({ ...S.set, mode: m }); refus = new Set(); const sl = S.plan.sl.filter(s => !futur(s)), pris = new Set(sl.map(s => s.j + s.m));
+      if (garde.length) { S.plan = touch({ ...S.plan, alts, sl: [...sl, ...garde.filter(s => !pris.has(s.j + s.m)).map(s => ({ ...s, f: 0 }))].sort((x, y) => (x.j + x.m).localeCompare(y.j + y.m)) }); planifier('jours'); }
+      else { S.plan = touch({ ...S.plan, alts }); planifier('tout', true); }
+    });
+  },
+  nouvelles: () => avec('Nouvelles idées de repas', () => { refus = new Set(); S.plan = { ...S.plan, maj: 0 }; planifier('tout', true); }),
+  adapter: () => avec('Repas adaptés à ton frigo', () => { S.plan = { ...S.plan, maj: 0 }; planifier(true); }),
+  garder: () => { S.plan = touch({ ...S.plan, maj: 0 }); save(); },
+  epingle: e => { const i = +e.dataset.i; majPlan(sl => { const g = sl[i].g, k = sl[i].k ? 0 : 1; sl.forEach(x => { if (x.g === g && x.r) x.k = k; }); }); toast(S.plan.sl[i].k ? 'Repas gardé : il ne changera pas' : 'Ce repas pourra être remplacé'); },
+  autresidees: () => { put('mescourses.graine', String(+(get('mescourses.graine') || 0) + 1)); nIdees = 8; idees(); },
   autre: e => { const i = +e.dataset.i, s = S.plan.sl[i]; refus.add(s.r); let [r] = alternatives(i, 1); if (!r) { refus = new Set([s.r]); [r] = alternatives(i, 1); } if (!r) return toast('Aucune autre idée avec tes réglages'); majPlan(sl => placer(sl, i, r.id)); },
   vu: e => majPlan(sl => { sl[+e.dataset.i].vu = 1; }),
   pasmange: e => { const i = +e.dataset.i; avec('Ingrédients remis dans le frigo', () => { const sl = S.plan.sl.map(s => ({ ...s })), s = sl[i]; for (const c of s.c || []) mettre({ ...c }); sl.forEach(x => { if (x.g === s.g && x.j >= today()) x.f = 0; }); s.r = null; s.vide = 1; S.plan = touch({ ...S.plan, sl }); }); },
@@ -658,14 +686,15 @@ const A = {
   cesoir: e => { const i = S.plan.sl.findIndex(futur); if (i < 0) return toast('Aucun repas prévu dans les réglages'); cible = i; poser(e.dataset.r); tab = 'repas'; draw(); scrollTo(0, 0); },
   retirer: e => { const i = +e.dataset.i; fermer(); avec('Repas retiré', () => { const sl = S.plan.sl.map(s => ({ ...s })); sl[i].r = null; sl[i].vide = 1; S.plan = touch({ ...S.plan, sl }); }); },
   fait: e => { const i = +e.dataset.i; fermer(); avec('Bon appétit ! Ingrédients retirés du frigo', () => { const sl = S.plan.sl.map(s => ({ ...s })), s = sl[i], g = sl.filter(x => x.g === s.g && x.r && !x.f); s.c = consomme(REC(s.r), g.length * S.set.pers); g.forEach(x => x.f = 1); S.plan = touch({ ...S.plan, sl }); }); },
-  fav: e => { const v = +e.dataset.v; S.fav[e.dataset.r] = touch({ v, u: S.fav[e.dataset.r]?.u }); if (v === -1) planifier(true); save(); if (v === -1) { fermer(); toast('Ce plat ne sera plus proposé'); } else fiche(e.dataset.r, e.dataset.i === '' ? undefined : +e.dataset.i); },
+  fav: e => { const v = +e.dataset.v; S.fav[e.dataset.r] = touch({ v, u: S.fav[e.dataset.r]?.u }); if (v === -1) planifier('jours'); save(); if (v === -1) { fermer(); toast('Ce plat ne sera plus proposé'); } else fiche(e.dataset.r, e.dataset.i === '' ? undefined : +e.dataset.i); },
   filtre: e => { filt = e.dataset.f; drawRec(); }, nouvelle: () => editeur(), modrec: e => editeur(e.dataset.r),
-  delrec: e => { const id = e.dataset.r; fermer(); avec('Recette supprimée', () => { S.rec[id].del = 1; touch(S.rec[id]); planifier(true); }); },
+  delrec: e => { const id = e.dataset.r; fermer(); avec('Recette supprimée', () => { S.rec[id].del = 1; touch(S.rec[id]); planifier('jours'); }); },
   idees: () => { nIdees = 8; idees(null); }, avecca: e => { nIdees = 8; idees(e.dataset.k); }, plusidees: () => { nIdees += 12; const y = D.scrollTop; idees(); D.scrollTop = y; },
   choisir, ecrit, stock: e => ficheStock(e.dataset.id),
   prendre: e => { const c = CAT[e.dataset.k]; mettre({ n: c.n, k: c.k, un: c.u, q: paquet(c.k, c.u), r: c.r }); ajout = true; save(); const y = D.scrollTop; grille(); D.scrollTop = y; },
+  enlever: e => { const g = groupes().find(g => g.k === e.dataset.k); if (!g) return; fixeQ(g, g.flou ? 0 : Math.max(0, g.q - paquet(g.k, g.un))); ajout = true; save(); const y = D.scrollTop; grille(); D.scrollTop = y; },
   qmod: e => { const g = gcour(), id = g.ids[0], q = +e.dataset.q; fixeQ(g, q); save(); q > 0 ? ficheStock(id) : fermer(); },
-  fini: () => { const g = gcour(); fermer(); avec(`${g.n} : terminé`, () => { fixeQ(g, 0); if (S.set.mode === 'frigo') planifier(true); }); },
+  fini: () => { const g = gcour(); fermer(); avec(`${g.n} : terminé`, () => fixeQ(g, 0)); },
   toujours: () => { const g = gcour(), b = S.bas[g.k]; S.bas[g.k] = touch({ n: g.n, k: g.k, un: g.un, r: g.r, del: b && !b.del ? 1 : 0, u: b?.u }); save(); ficheStock(g.ids[0]); },
   plusbas: e => { const b = S.bas[e.dataset.k]; b.del = 1; touch(b); save(); reglages(); },
   geler: () => { const g = gcour(); g.ids.forEach(i => { S.fri[i].z = g.z ? 0 : 1; touch(S.fri[i]); }); save(); ficheStock(g.ids[0]); },
@@ -678,9 +707,9 @@ const A = {
   reposer: e => { if (e.dataset.m) { const x = S.man[e.dataset.m]; x.ok = 0; touch(x); } else { const f = S.fri[e.dataset.s]; f.del = 1; touch(f); if (f.c && S.man[f.c]) { S.man[f.c].ok = 0; touch(S.man[f.c]); } } save(); },
   manqueP: e => ajouter(e.dataset.n),
   artdel: e => { const id = e.dataset.id; avec(`${S.man[id].n} supprimé`, () => { S.man[id].del = 1; touch(S.man[id]); }); },
-  pers: e => setS({ pers: Math.min(10, Math.max(1, S.set.pers + +e.dataset.n)) }), sw: e => setS({ [e.dataset.k]: S.set[e.dataset.k] ? 0 : 1 }, e.dataset.k === 'dbl' && 'tout'), vite: e => setS({ vite: +e.dataset.n }, 'tout'),
-  cren: e => { const a = [...S.set[e.dataset.m]]; a[+e.dataset.j] ^= 1; setS({ [e.dataset.m]: a }, true); },
-  ex: e => { const k = e.dataset.k; setS({ ex: S.set.ex.includes(k) ? S.set.ex.replace(k, '') : S.set.ex + k }, 'tout'); },
+  pers: e => setS({ pers: Math.min(10, Math.max(1, S.set.pers + +e.dataset.n)) }), sw: e => setS({ [e.dataset.k]: S.set[e.dataset.k] ? 0 : 1 }), vite: e => setS({ vite: +e.dataset.n }),
+  cren: e => { const a = [...S.set[e.dataset.m]]; a[+e.dataset.j] ^= 1; setS({ [e.dataset.m]: a }, 'jours'); },
+  ex: e => { const k = e.dataset.k; setS({ ex: S.set.ex.includes(k) ? S.set.ex.replace(k, '') : S.set.ex + k }, 'jours'); },
   ray: e => { const a = [...S.set.ray], i = +e.dataset.i, j = i + +e.dataset.n; if (!a[j]) return; [a[i], a[j]] = [a[j], a[i]]; setS({ ray: a }); },
   entrer: () => { fermer(); porte(); }, sansco: () => { put('mescourses.local', '1'); entree(); },
   sortir: async () => { await sync(); if (etat !== 'ok' && !confirm("Les derniers changements ne sont pas synchronisés et seront perdus. Se déconnecter quand même ?")) return; const at = sess?.at; clearTimeout(T0); sess = null; [LT, LU, LS, 'mescourses.local'].forEach(k => put(k, null)); S = vide(); pret = false; fermer(); fetch(`${C.url}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + at } }).catch(() => { }); porte(); }

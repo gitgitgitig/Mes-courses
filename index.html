@@ -76,7 +76,7 @@ details{margin-top:22px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .carte{display:flex;align-items:center;background:var(--card);border-radius:18px;margin-bottom:10px;padding:10px 6px 10px 14px}.carte .corps{flex:1;display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;min-width:0}
 .carte strong{display:block;line-height:1.3;font-size:16px}.qd{display:block;font-family:Brico,sans-serif;font-weight:700;color:var(--pri);font-size:15px}.qd:first-letter{text-transform:uppercase}
 .li{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:14px;margin-top:3px}.tag{font-weight:600}.tag.ok{color:var(--leg)}.tag.ko{color:var(--ink)}
-.tour{width:46px;height:46px;display:grid;place-items:center;color:var(--pri);flex:none}.tour svg{width:22px;height:22px}
+.act{display:flex;flex-direction:column}.ep{width:46px;height:42px;text-align:center;font-size:20px;opacity:.3;filter:grayscale(1);flex:none}.ep[aria-pressed=true]{opacity:1;filter:none}.une .row{flex-wrap:nowrap}.une .row .btn{padding:0 10px}.tour{width:46px;height:42px;display:grid;place-items:center;color:var(--pri);flex:none}.tour svg{width:22px;height:22px}
 .carte.une{display:block;padding:18px;border-radius:22px}.carte.une .corps{display:block;width:100%}.une strong{font:700 25px/1.15 Brico,sans-serif;letter-spacing:-.01em}.une .qd{font-size:17px}.une .row{margin-top:16px}.une .row .btn{flex:1}.une .li{font-size:15px;margin-top:8px}
 .gros{display:block;font-size:34px;line-height:1.3;margin:8px 0;letter-spacing:2px}.carte.vide{display:block;padding:14px;background:none;border:2px dashed var(--line)}
 /* frigo */
@@ -92,7 +92,7 @@ details{margin-top:22px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .grand{font-size:76px;line-height:1.2}
 /* tuiles */
 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}.tw{position:relative;display:grid}.tu{background:var(--card);border-radius:16px;padding:10px 6px;text-align:center;border:2px solid transparent;min-height:104px;width:100%}.tu .e{display:block;font-size:34px;line-height:1.25}.tu .nom{font-weight:600;font-size:14px;margin-top:2px}.tu.la{border-color:var(--leg)}.tw .tu.la{opacity:.65}
-.x{position:absolute;top:0;right:0;width:36px;height:36px;text-align:center;color:var(--mut);font-size:20px}.colle{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin-top:16px}
+.x{position:absolute;top:0;right:0;width:36px;height:36px;text-align:center;color:var(--mut);font-size:20px}.moins{color:var(--pri);font-weight:700;font-size:24px}.colle{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin-top:16px}
 @media(prefers-reduced-motion:no-preference){.tu:active,.alim:active{transform:scale(.94)}}
 /* feuilles */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92dvh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
