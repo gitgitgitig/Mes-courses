@@ -25,7 +25,7 @@ Menus équilibrés de la semaine, et la liste de courses qui va avec.
 - **Frigo** : « Ajouter », puis touche les images de ce que tu as. Touche un aliment pour changer sa quantité ou demander à en avoir toujours.
 - **Repas** : les jours vides se remplissent seuls, et les repas prévus ne changent que si tu le demandes (« Nouvelles idées », « Autre idée », « Adapter »). L'épingle garde un repas. « Je peux acheter » prévoit une semaine équilibrée, « Je vide le frigo » limite les achats.
 - **Courses** : ce qui manque pour tes repas. Un article touché part tout de suite dans le frigo.
-- En plus des 105 recettes, l'app compose des plats avec ton stock et propose des remplacements (tes pâtes au lieu de nouilles). Ces plats composés sont signalés dans leur fiche.
+- En plus des 105 recettes, l'app compose des plats avec ton stock et propose des remplacements (du riz au lieu de la semoule). Ces plats composés sont signalés dans leur fiche.
 - Un repas dont le jour est passé est considéré comme mangé : ses ingrédients sont retirés du frigo, et tu peux l'annuler.
 
 ## Bon à savoir
@@ -34,6 +34,6 @@ Menus équilibrés de la semaine, et la liste de courses qui va avec.
 - La liste et les menus ne sont pas chiffrés comme tes finances. Ils sont protégés par ta connexion : seul ton compte peut les lire dans l'app, et toi dans le tableau de bord Supabase.
 - Pour modifier les recettes fournies, édite `recettes.js`. Après tout changement de fichier, change aussi `VERSION` dans `sw.js`, sinon l'ancienne version reste affichée.
 
-104 des 105 recettes sont adaptées de sources publiées (la chakchouka est la tienne), indiquées avec un lien dans chaque fiche. Les durées absentes de la source sont estimées.
+104 des 105 recettes sont adaptées de sources publiées (la chakchouka est la tienne), indiquées avec un lien dans chaque fiche. Les durées absentes de la source sont estimées, et les étapes sont détaillées avec des repères de cuisine courants.
 
 Police : Bricolage Grotesque, licence SIL Open Font License 1.1.
