@@ -26,6 +26,7 @@ Menus équilibrés de la semaine, et la liste de courses qui va avec.
 - **Repas** : les jours vides se remplissent seuls, et les repas prévus ne changent que si tu le demandes (« Nouvelles idées », « Autre idée », « Adapter »). L'épingle garde un repas. « Je peux acheter » prévoit une semaine équilibrée, « Je vide le frigo » limite les achats.
 - **Courses** : ce qui manque pour tes repas. Un article touché part tout de suite dans le frigo.
 - En plus des 105 recettes, l'app compose des plats avec ton stock et propose des remplacements (du riz au lieu de la semoule). Ces plats composés sont signalés dans leur fiche.
+- La liste de courses est séparée par magasin : Grand Frais pour les fruits, légumes et poissons, Leclerc pour le reste. Tout se change dans les réglages.
 - Un repas dont le jour est passé est considéré comme mangé : ses ingrédients sont retirés du frigo, et tu peux l'annuler.
 
 ## Bon à savoir
